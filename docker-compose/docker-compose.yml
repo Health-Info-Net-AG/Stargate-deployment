@@ -495,7 +495,7 @@ services:
 
   irisagent:
     # renovate: datasource=docker depName=healthinfonetag/irisagent
-    image: healthinfonetag/irisagent:v0.0.22
+    image: healthinfonetag/irisagent:05be3650
     container_name: stargate-irisagent
     restart: unless-stopped
     logging:
@@ -579,7 +579,7 @@ services:
 
   mxengine:
     # renovate: datasource=docker depName=healthinfonetag/mxengine
-    image: healthinfonetag/mxengine:v0.0.65
+    image: healthinfonetag/mxengine:20740c09
     container_name: stargate-mxengine
     restart: unless-stopped
     logging:
@@ -759,7 +759,7 @@ services:
 
   mailauth:
     # renovate: datasource=docker depName=healthinfonetag/mailauth
-    image: healthinfonetag/mailauth:v0.0.13
+    image: healthinfonetag/mailauth:d89ec9ec
     container_name: stargate-mailauth
     restart: unless-stopped
     logging:
@@ -875,7 +875,7 @@ services:
 
   dashboard:
     # renovate: datasource=docker depName=healthinfonetag/dashboard
-    image: healthinfonetag/dashboard:v0.0.187
+    image: healthinfonetag/dashboard:ec20fcfe
     container_name: stargate-dashboard
     restart: unless-stopped
     logging:
