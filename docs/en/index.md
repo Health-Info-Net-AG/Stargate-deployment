@@ -132,6 +132,7 @@ The following items must be available or confirmed before the installation:
 | `registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com` | `443` | TCP | Docker Hub image registry |
 | `quay.io` | `443` | TCP | Container registry (Keycloak, oauth2-proxy) |
 | `github.com` | `443` | TCP | Policy repository (policy-sync) |
+| `release-assets.githubusercontent.com`, `objects.githubusercontent.com` | `443` | TCP | GitHub release downloads (`github.com` redirects here): Stalwart web admin bundle and spam-filter rules. Allow by hostname, the IP addresses change. If blocked, Stalwart waits 60 s for the download on every start and the Gateway may fail to start. |
 | Your own Loki endpoint (e.g. loki.example.com) | `443` | TCP | Optional. Only needed if you provide your own Loki instance the stack should ship logs to (Alloy → Loki) |
 | Update Server of alpine, almalinux, clamav etc. | `80,443` | TCP | Various Update servers - https://hub.docker.com/ https://database.clamav.net|
 | Destination mail servers | `25` | TCP | Outbound mail delivery via MX lookup, or delivery to the next MTA configured as the outbound server. |

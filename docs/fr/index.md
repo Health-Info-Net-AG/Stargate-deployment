@@ -132,6 +132,7 @@ Les éléments suivants doivent être disponibles ou confirmés avant l'installa
 | `registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com` | `443` | TCP | Registre d'images Docker Hub |
 | `quay.io` | `443` | TCP | Registre de conteneurs (Keycloak, oauth2-proxy) |
 | `github.com` | `443` | TCP | Dépôt de politiques (policy-sync) |
+| `release-assets.githubusercontent.com`, `objects.githubusercontent.com` | `443` | TCP | Téléchargements des releases GitHub (`github.com` redirige ici) : paquet de l'interface d'administration web de Stalwart et règles du filtre anti-spam. Autoriser par nom d'hôte, les adresses IP changent. Si l'accès est bloqué, Stalwart attend 60 s le téléchargement à chaque démarrage et le démarrage de la passerelle peut échouer. |
 | Votre propre point de terminaison Loki (p. ex. `loki.example.com`) | `443` | TCP | Optionnel. Nécessaire uniquement si vous fournissez votre propre instance Loki vers laquelle la stack doit envoyer les logs (Alloy → Loki) |
 | Serveur de mise à jour d'Alpine, AlmaLinux, clamav etc. | `80, 443` | TCP | Divers serveurs de mise à jour - https://hub.docker.com/ https://database.clamav.net|
 | Serveurs de courrier de destination | `25` | TCP | Livraison des courriels sortants via recherche MX, ou livraison au MTA suivant configuré comme serveur sortant. |
