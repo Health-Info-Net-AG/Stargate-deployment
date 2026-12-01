@@ -136,7 +136,7 @@ Die folgenden Punkte müssen vor der Installation verfügbar oder bestätigt sei
 | Ziel-Mailserver | `25` | TCP | Zustellung ausgehender E-Mails via MX-Lookup oder Zustellung an den nächsten MTA, der als Outbound-Server konfiguriert ist. |
 | DNS-Server | `53` | UDP+TCP | Ausgehend an öffentliche DNS-Server |
 | `ntp.metas.ch` (Standard-NTP-Server) | `123` | UDP | NTP synchronisiert die Uhren von Computern, Servern, Netzwerkgeräten und virtuellen Maschinen mit präzisen Zeitquellen |
-| WireGuard-Peers (HIN-Netzwerk) | `19818` | UDP+TCP | WireGuard – Verschlüsselter Tunnel für die Agent-zu-Agent-Kommunikation <br> Aktuell verwendet HIN Central Stargate die folgende IPv4-Adresse: `185.98.123.16`. Unter unwahrscheinlichen Umständen könnte auch eine beliebige andere IP-Adresse aus der [Cloudscale-ASN-Liste](https://www.ip2location.com/as59414) verwendet werden. |
+| WireGuard-Peers (HIN-Netzwerk) | `19818` | UDP+TCP | WireGuard – Verschlüsselter Tunnel für die Agent-zu-Agent-Kommunikation <br> <details class="note"><summary>HIN Gateway Central Server</p></summary><p>Aktuell verwendet HIN Gateway Central die folgende IPv4-Adresse: `185.98.123.16`. Unter unwahrscheinlichen Umständen könnte auch eine beliebige andere IP-Adresse aus der [Cloudscale-ASN-Liste](https://www.ip2location.com/as59414) verwendet werden.</p></details> |
 | `witness-{1,2,3}.verify-mail.hin-infra.ch` | `443` | TCP | HIN KERI-Witness-Pool - erforderlich für die Verifizierung von Agent-Identitäten (idagent / watcher) |
 | `app.hin.ch` | `443` | TCP | HIN Mitglieder- / Maildomain-Liste (mxengine) |
 | `apisix.verify-mail.hin-infra.ch` | `443` | TCP | Registrierung des HIN Gateways beim Onboarding (Dashboard) |
