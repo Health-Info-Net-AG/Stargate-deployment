@@ -1,3 +1,31 @@
+## v1.2.0
+
+*Veröffentlicht am 1. Dezember 2026.*
+
+Dieses Release bringt neue Funktionen zur Verwaltung von Domains und Zertifikaten, geplante Updates, Unterstützung für grössere E-Mail-Anhänge sowie Verbesserungen bei der Sicherheit und der E-Mail-Verarbeitung.
+
+### Neuerungen und Verbesserungen
+
+- **Domain-Verwaltung:** Domains können jetzt direkt im HIN Gateway Dashboard entfernt werden.
+- **Zertifikatsverwaltung:** Domain-Zertifikate können jetzt direkt im Dashboard erneuert, widerrufen und neu ausgestellt werden.
+- **Geplante Updates:** Software-Updates können jetzt über das HIN Gateway Dashboard geplant werden.
+- **Grössere Anhänge:** E-Mails mit Anhängen bis insgesamt 25 MB können jetzt über HIN Gateway versendet werden.
+- **Mehr Sicherheit:** Zusätzliche Zertifikatsprüfungen tragen zu einer sicheren E-Mail-Kommunikation bei.
+- **Komponenten-Updates:** Zugrunde liegende Dienste und Abhängigkeiten wurden aktualisiert, um die Sicherheit und Stabilität des Systems zu verbessern.
+
+### Fehlerbehebungen
+
+- Probleme mit DKIM-Signaturen und der E-Mail-Authentifizierung behoben.
+- Verarbeitung von E-Mail-Headern verbessert: Die ursprüngliche Formatierung und Reihenfolge bleiben erhalten.
+- Problem behoben, bei dem bestimmte E-Mails aus Anwendungen von Drittanbietern fälschlicherweise abgelehnt wurden.
+- Validierung und Verarbeitung von E-Mails verbessert.
+- Fehlerbehandlung bei der Konfiguration und Aktivierung von HIN Gateway verbessert.
+
+### Wichtige Informationen
+
+Wir empfehlen, alle HIN-Gateway-Installationen auf v1.2.0 zu aktualisieren, um von den neuesten Funktionen, Sicherheitsupdates und Stabilitätsverbesserungen zu profitieren.
+
+
 ## v1.1.8
 
 *Veröffentlicht am 10. November 2026.*
