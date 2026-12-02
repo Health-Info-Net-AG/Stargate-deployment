@@ -1007,8 +1007,9 @@ services:
       - autoheal=true
 
   stalwart:
+    # 1.x cannot open the 0.16 store: start.sh migrates `stalwart` -> `stalwart_v1` first.
     # renovate: datasource=docker depName=stalwartlabs/stalwart
-    image: stalwartlabs/stalwart:v0.16.27
+    image: stalwartlabs/stalwart:v1.2.2
     container_name: stargate-stalwart
     restart: unless-stopped
     logging: *default-logging
@@ -1018,8 +1019,14 @@ services:
     environment:
       STALWART_RECOVERY_ADMIN: "admin:${STALWART_ADMIN_PASSWORD}"
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-postgres}"
+      # Migrated stores lack newer default-role permissions (v1.1.0 sysPasskey*, v1.2.0
+      # sysMailRule*). Permanently true it would revert operator edits on every start, so
+      # start.sh/update.sh export it only for the bring-up right after a copy into 1.x.
+      STALWART_UPDATE_ROLE_PERMISSIONS: "${STALWART_UPDATE_ROLE_PERMISSIONS:-false}"
     volumes:
-      - ./config/stalwart/config.json:/etc/stalwart/config.json:ro
+      # Not config.json (the 0.16 one): a container left over from the other deployment after a
+      # rollback must not find a config pointing at the other version's store.
+      - ./config/stalwart/config-v1.json:/etc/stalwart/config.json:ro
       - ${STARGATE_DATA_DIR:-/var/data}/stalwart:/var/lib/stalwart
     mem_limit: 2g
     ports:
@@ -1042,6 +1049,17 @@ services:
       start_period: 15s
     labels:
       - autoheal=true
+
+  # Never started: declared so its image is baked into the appliance and kept from being pruned.
+  # scripts/stalwart-migrate.sh runs it. TEMPORARY: remove once the fleet has migrated to 1.x.
+  stalwart-migrate:
+    # renovate: datasource=docker depName=stalwartlabs/stalwart-migrate
+    image: stalwartlabs/stalwart-migrate:1.0.9
+    # Fixed name, so `--remove-orphans` keeps the parked container (and the image from pruning).
+    # Not the name stalwart-migrate.sh gives its run container, which must stay free.
+    container_name: stargate-stalwart-migrate-shield
+    profiles: [tools]
+    network_mode: none
 
   stalwart-provision:
     # renovate: datasource=docker depName=healthinfonetag/gateway-init

@@ -170,6 +170,9 @@ sudo ./scripts/update.sh
 
 `update.sh` régénère `.env` à partir de `customer-config.sh`, télécharge les images figées dans `docker-compose.yml` et recrée les services concernés. Sa sortie est ajoutée à `/var/data/vereign/update.log`, l'exécution la plus récente se trouvant à la fin.
 
+!!! warning "Mise à jour vers Stalwart 1.x"
+    La première version avec Stalwart 1.x convertit le stockage du courrier lors de cette étape. Effectuez cette mise à jour depuis une version avec Stalwart 0.16.27 (v1.1.8 ou ultérieure) ; depuis une version plus ancienne, passez d'abord à v1.2.0. Le courrier continue de circuler pendant la copie et ne s'arrête que pour sa dernière passe et le redémarrage. Si la conversion ne peut pas s'exécuter (par exemple, pas assez d'espace libre pour une seconde copie du stockage du courrier) ou échoue, `update.sh` laisse l'ancien stockage intact et vous indique de revenir à la version précédente. Revenir en arrière après une mise à jour réussie masque le courrier reçu sous 1.x, qui reste dans la base de données `stalwart_v1` ; la mise à jour suivante ne la conserve que si le disque a de la place pour les deux stockages. Les mots de passe de relais lus depuis une variable d'environnement ou un fichier ne sont pas repris : définissez-les à nouveau.
+
 #### 5. Redémarrez la pile
 
 ```bash

@@ -194,6 +194,9 @@ sudo ./scripts/update.sh
 
 `update.sh` regenerates `.env` from `customer-config.sh`, pulls the images pinned in `docker-compose.yml` and recreates the affected services. Its output is appended to `/var/data/vereign/update.log`, newest run at the end.
 
+!!! warning "Upgrading to Stalwart 1.x"
+    The first release with Stalwart 1.x converts the mail store in this step. Update to it from a release with Stalwart 0.16.27 (v1.1.8 or later); from an older release, update to v1.2.0 first. Mail keeps flowing during the copy and stops only for its final pass and the restart. If the conversion cannot run (for example, too little free space for a second copy of the mail store) or fails, `update.sh` leaves the old store untouched and tells you to go back to the previous release. Going back after a successful upgrade hides the mail received under 1.x, which stays in the `stalwart_v1` database; the next upgrade keeps it only if the disk has room for both stores. Relay passwords taken from an environment variable or a file are not carried over: set them again.
+
 #### 5. Restart the stack
 
 ```bash

@@ -53,7 +53,13 @@ fi
 
 # Recreate every container, all profiles included, before Vault is unsealed. After a
 # network config change compose otherwise keeps stale network IDs and drops DNS aliases.
-compose --profile '*' up --no-start --force-recreate --remove-orphans
+# `tools` only parks the migration image; an unreachable registry must not fail the bring-up.
+STACK_PROFS=()
+ALL_PROFS="$(compose config --profiles)"
+for p in $(grep -vx tools <<<"$ALL_PROFS" || true); do STACK_PROFS+=(--profile "$p"); done
+compose "${STACK_PROFS[@]}" up --no-start --force-recreate --remove-orphans
+compose --profile tools up --no-start stalwart-migrate >/dev/null 2>&1 \
+  || echo "WARNING: the stalwart-migrate container was not parked; a first migration may have to pull its image." >&2
 
 # Start infrastructure first
 echo "Starting infrastructure services..."
@@ -131,10 +137,51 @@ if ! ensure_keycloak_sync_client; then
   echo "  Keycloak redirect URIs will not follow address changes until this is resolved." >&2
 fi
 
+# Migrate a waiting 0.16 Stalwart store before 1.x starts. Fatal on purpose: a failed unit turns
+# the first boot after a bootc switch RED and rolls back.
+echo ""
+echo "Checking the Stalwart store..."
+MIGRATE_RC=0
+"$SCRIPT_DIR/stalwart-migrate.sh" auto || MIGRATE_RC=$?
+if [ "$MIGRATE_RC" -ne 0 ]; then
+  echo "ERROR: Stalwart store migration failed -- refusing to start the stack." >&2
+  if [ "$MIGRATE_RC" -eq 4 ]; then
+    # 1.x may hold the live store: 0.16 lacks every message since the cutover.
+    echo "  Stalwart 1.x may hold mail that 0.16 lacks. Fix the cause shown above and restart:" >&2
+    echo "  systemctl restart stargate." >&2
+    if [ -e "${OSTREE_BOOTED:-/run/ostree-booted}" ]; then
+      echo "  Until the first healthy boot after a bootc switch, a RED boot rolls back to 0.16 on" >&2
+      echo "  its own; mail taken under 1.x then stays behind in stalwart_v1." >&2
+    fi
+  elif [ "$MIGRATE_RC" -eq 5 ]; then
+    echo "  Another stalwart-migrate run holds the lock; restart once it ends: systemctl restart stargate" >&2
+  elif [ -e "${OSTREE_BOOTED:-/run/ostree-booted}" ]; then   # booted from a bootc image
+    echo "  The 0.16 store was NOT modified. On the first boot after a bootc switch the boot" >&2
+    echo "  is marked RED and rolled back automatically; otherwise: bootc rollback" >&2
+  else
+    echo "  The 0.16 store was NOT modified. Go back to the previous release:" >&2
+    echo "  ./scripts/update.sh --release <previous tag>" >&2
+  fi
+  exit 1
+fi
+
 # Start application services
 echo ""
 echo "Starting application services..."
+# Re-seed default-role permissions only right after a copy into 1.x; set permanently, the
+# variable would revert operator edits.
+SEED_ROLES=0
+if "$SCRIPT_DIR/stalwart-migrate.sh" seed-roles; then
+  SEED_ROLES=1
+  export STALWART_UPDATE_ROLE_PERMISSIONS=true
+  # However this run ends (a failure, a stop or the start timeout): once 1.x has started on the
+  # new copy it may hold mail.
+  trap '"$SCRIPT_DIR/stalwart-migrate.sh" copy-started || true' EXIT
+  trap 'exit 143' TERM
+  trap 'exit 130' INT
+fi
 compose up -d
+if [ "$SEED_ROLES" = 1 ]; then "$SCRIPT_DIR/stalwart-migrate.sh" seed-roles-done; fi
 
 echo "Waiting for Stalwart provisioning to complete..."
 docker wait stargate-stalwart-provision >/dev/null 2>&1 || true
@@ -153,6 +200,11 @@ if [ "$stalwart_restarted" = false ] && stalwart_restart_requested; then
   echo "Stalwart listener settings changed; restarting it so they apply..."
   compose restart stalwart || echo "WARNING: could not restart stalwart" >&2
 fi
+
+# The 0.16 relay route logins the copy could not carry. Not worth a rollback after 1.x has taken
+# mail: the saved logins stay and the next bring-up retries.
+"$SCRIPT_DIR/stalwart-migrate.sh" apply-relay-creds \
+  || echo "WARNING: could not set the migrated relay route credentials; outbound relaying through them fails until the next start retries." >&2
 
 # Start Dozzle if enabled. --force-recreate because `docker compose down`
 # leaves inactive-profile containers holding the removed network's id, and a

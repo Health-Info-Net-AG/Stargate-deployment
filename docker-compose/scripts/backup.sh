@@ -181,6 +181,13 @@ echo "  1. Backing up PostgreSQL (all databases)"
 echo "============================================"
 echo ""
 
+# Tells restore.sh stalwart_v1 is the live store. Copied BEFORE the dump: a record means the
+# migration had finished, so the dump is complete.
+STALWART_MIGRATED_MARKER="$DATA_DIR/stalwart-migrate/migrated"
+if cp "$STALWART_MIGRATED_MARKER" "$BACKUP_SUBDIR/database/stalwart-migrated" 2>/dev/null; then
+  echo "  ✓ Stalwart migration record backed up"
+fi
+
 echo "Creating full database dump..."
 # Test the command directly: under `set -e` a separate `if [ $? -eq 0 ]` check
 # is dead code (a failure would abort before it runs). Putting the command in
@@ -192,19 +199,33 @@ else
   echo "  ✗ Failed to create database dump"
   exit 1
 fi
+# The record must still describe what was dumped: a discard and re-copy during the dump leaves a
+# stale one, which restore.sh would reject. Without it, restore treats the 0.16 store as live.
+if [ -f "$BACKUP_SUBDIR/database/stalwart-migrated" ] \
+   && ! cmp -s "$STALWART_MIGRATED_MARKER" "$BACKUP_SUBDIR/database/stalwart-migrated"; then
+  rm -f "$BACKUP_SUBDIR/database/stalwart-migrated"
+  echo "  ! The Stalwart migration record could not be confirmed unchanged after the dump (a discard or"
+  echo "    re-copy may have run); it was left out of the archive."
+fi
 
 # Also create individual dumps for easier partial restore if needed
 echo ""
 echo "Creating individual database dumps..."
+# stalwart_v1(_superseded) are new with 1.x and are left to full_dump.sql, which holds them.
+# restore.sh reads full_dump.sql only, so a failed individual dump just warns.
 DATABASES=("smimekeys_client" "policy" "irisagent" "mxengine" "idagent" "idagent_keri" "dashboard" "keycloak" "stalwart")
+PRESENT="$(docker exec stargate-postgres psql -U "$POSTGRES_USER" -d postgres -Aqt -c 'SELECT datname FROM pg_database' 2>/dev/null)" || PRESENT=""
 for DB in "${DATABASES[@]}"; do
+  if [ -n "$PRESENT" ] && ! grep -qxF "$DB" <<<"$PRESENT"; then
+    echo "    - $DB (not present)"
+    continue
+  fi
   echo "  Backing up: $DB..."
-  docker exec stargate-postgres pg_dump -U "$POSTGRES_USER" "$DB" > "$BACKUP_SUBDIR/database/${DB}.sql" 2>/dev/null || true
-  if [ -s "$BACKUP_SUBDIR/database/${DB}.sql" ]; then
+  if docker exec stargate-postgres pg_dump -U "$POSTGRES_USER" "$DB" > "$BACKUP_SUBDIR/database/${DB}.sql" 2>/dev/null; then
     echo "    ✓ $DB backed up"
   else
-    echo "    - $DB (empty or not found)"
     rm -f "$BACKUP_SUBDIR/database/${DB}.sql"
+    echo "    - $DB: individual dump failed or database not found (full_dump.sql still holds it)"
   fi
 done
 

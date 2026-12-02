@@ -170,6 +170,9 @@ sudo ./scripts/update.sh
 
 `update.sh` erzeugt `.env` aus `customer-config.sh` neu, lädt die in `docker-compose.yml` festgelegten Images herunter und erstellt die betroffenen Dienste neu. Die Ausgabe wird an `/var/data/vereign/update.log` angehängt; der neueste Lauf steht am Ende.
 
+!!! warning "Aktualisierung auf Stalwart 1.x"
+    Das erste Release mit Stalwart 1.x konvertiert in diesem Schritt den Mailspeicher. Aktualisieren Sie darauf von einem Release mit Stalwart 0.16.27 (v1.1.8 oder neuer); von einem älteren Release aktualisieren Sie zuerst auf v1.2.0. Während der Kopie wird weiter Mail zugestellt; sie stoppt nur für den letzten Durchgang und den Neustart. Kann die Konvertierung nicht laufen (zum Beispiel zu wenig freier Speicher für eine zweite Kopie des Mailspeichers) oder schlägt sie fehl, lässt `update.sh` den alten Speicher unverändert und fordert Sie auf, zum vorherigen Release zurückzukehren. Wer nach einer erfolgreichen Aktualisierung zurückkehrt, sieht die unter 1.x empfangene Mail nicht mehr; sie bleibt in der Datenbank `stalwart_v1`; die nächste Aktualisierung behält sie nur, wenn auf dem Datenträger Platz für beide Speicher ist. Relay-Passwörter aus einer Umgebungsvariable oder einer Datei werden nicht übernommen: Setzen Sie sie neu.
+
 #### 5. Den Stack neu starten
 
 ```bash

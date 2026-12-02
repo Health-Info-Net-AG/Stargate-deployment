@@ -140,7 +140,7 @@ SMTP_LISTENERS="{\"match\":{\"0\":{\"if\":\"${SMTP_LISTENER_COND}\",\"then\":\"t
 create_milter() {
   local name="$1" host="$2" port="$3"
 
-  # MtaMilter has no 'name' property; its id is server-assigned. Identify an existing milter by its hostname (the only stable, operator-set key).
+  # MtaMilter has no 'name'; identify an existing one by its operator-set host (1.x `host`, formerly `hostname`).
   if cli query MtaMilter 2>/dev/null | grep -Fq "$host"; then
     log "milter '$name' (${host}) already exists"
     return 0
@@ -148,8 +148,9 @@ create_milter() {
 
   log "creating milter: $name (${host}:${port}, DATA stage, both SMTP listeners)"
   # stages is a Map<MtaStage> ({"<stage>": true}), not a list. The object id is assigned by Stalwart on create -- there is no settable name/id field.
+  # 1.x renamed hostname -> host.
   cli create MtaMilter \
-    --field "hostname=${host}" \
+    --field "host=${host}" \
     --field "port=${port}" \
     --field 'stages={"data":true}' \
     --field "enable=${SMTP_LISTENERS}" \
@@ -399,7 +400,7 @@ if [ -z "$DID" ]; then
     --field 'dkimManagement={"@type":"Manual"}' \
     --field 'dnsManagement={"@type":"Manual"}' \
     --field 'subAddressing={"@type":"Enabled"}' \
-    --field "isEnabled=true"
+    --field "enable=true"   # 1.x renamed Domain.isEnabled -> enable
   DID=$(cli query domain 2>/dev/null | awk -v d="$DOMAIN" 'NR>1 && index($0, d) {print $1; exit}') || true
 fi
 [ -n "$DID" ] || { log "ERROR: could not resolve domain id for ${DOMAIN}"; exit 1; }
@@ -443,6 +444,7 @@ fi
 # 6. Reload settings so listeners take effect without restart
 # =============================================================================
 log "triggering ReloadSettings"
-cli create action/ReloadSettings 2>/dev/null || log "ReloadSettings trigger skipped"
+# 1.x rejects a create with no input for this variant.
+cli create action/ReloadSettings --json '{}' || log "ReloadSettings trigger skipped"
 
 log "done: Stalwart provisioned, mtaconf service account ready (login: ${EMAIL})"

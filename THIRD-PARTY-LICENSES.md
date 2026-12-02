@@ -73,11 +73,22 @@ This document lists the licenses of third-party software components used in the 
 ## Stalwart Mail Server
 
 - **Component:** Stalwart Mail Server (MTA)
-- **Image:** `stalwartlabs/stalwart:v0.16`
-- **License:** GNU Affero General Public License v3.0 (AGPL-3.0)
+- **Image:** `stalwartlabs/stalwart:v1.2.2`
+- **License:** dual-licensed: GNU Affero General Public License v3.0 (AGPL-3.0-only) and the Stalwart Enterprise License v2 (SELv2)
 - **Copyright:** Copyright (c) 2020-2026 Stalwart Labs Ltd.
 - **Source:** https://github.com/stalwartlabs/stalwart
-- **License Text:** https://github.com/stalwartlabs/stalwart/blob/main/LICENSE
+- **License Text:** https://github.com/stalwartlabs/stalwart/tree/main/LICENSES
+
+---
+
+## Stalwart Migrate
+
+- **Component:** Stalwart Migrate - one-time 0.16 to 1.x store migration tool (run by the appliance at the Stalwart 1.x cutover)
+- **Image:** `stalwartlabs/stalwart-migrate:1.0.9`
+- **License:** dual-licensed: GNU Affero General Public License v3.0 (AGPL-3.0-only) and the Stalwart Enterprise License v2 (SELv2)
+- **Copyright:** Copyright (c) Stalwart Labs Ltd.
+- **Source:** https://github.com/stalwartlabs/stalwart-migrate
+- **License Text:** https://github.com/stalwartlabs/stalwart-migrate/tree/main/LICENSES
 
 ---
 
@@ -111,7 +122,7 @@ This document lists the licenses of third-party software components used in the 
 | Alloy | Apache 2.0 | Permissive |
 | MinIO | AGPL v3 | Copyleft |
 | HashiCorp Vault | BUSL 1.1 | Source-available |
-| Stalwart | AGPL v3 | Copyleft |
+| Stalwart | AGPL v3 / SELv2 (dual) | Copyleft |
 | Alpine Linux | GPL v2+ | Copyleft (base OS) |
 
 All components are used as unmodified Docker containers. No source code from these projects has been modified or incorporated into this repository.

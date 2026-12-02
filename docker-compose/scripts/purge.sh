@@ -69,7 +69,7 @@ if [ "$confirmation" = "DELETE ALL DATA" ]; then
   # per-service data dirs live directly under DATA_DIR alongside it. Listed
   # explicitly (not "rm -rf $DATA_DIR") so a Data Disk root holding anything
   # else (e.g. an unrelated mount) survives purge.
-  rm -rf "$VEREIGN_DIR" "$DATA_DIR"/{postgres,vault,seaweedfs,stalwart,clamav,loki,alloy,textfile_collector,dashboard_cache}
+  rm -rf "$VEREIGN_DIR" "$DATA_DIR"/{postgres,vault,seaweedfs,stalwart,stalwart-migrate,stalwart-migrate.discarding,clamav,loki,alloy,textfile_collector,dashboard_cache}
 
   echo ""
   echo "Removing backup cron job..."

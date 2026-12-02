@@ -18,6 +18,9 @@ Migration reuses the same backup/restore tooling used for disaster recovery: bac
 
 ## Step 1: Back up the old VM
 
+!!! warning "The old VM must run Stalwart 0.16.27"
+    The appliance converts the mail store with a tool that only accepts a Stalwart 0.16.27 store. If the old VM runs an older release, update it to one that pins `stalwartlabs/stalwart:v0.16.27` first, then take the backup. Restoring an older backup fails at the first start, and the stack stays down until it is restored again from a newer backup.
+
 On the VM you are migrating **from**:
 
 ```bash

@@ -33,8 +33,9 @@ init_data_layout
 # existing databases/roles errors "already exists" and leaves stale data. No-op
 # on a truly fresh machine. Runs as root; init_data_layout re-creates+re-owns.
 reset_stateful_storage() {
-  echo "  Resetting stateful storage (vault, postgres, seaweedfs) for a clean re-import..."
-  rm -rf "$DATA_DIR/vault" "$DATA_DIR/postgres" "$DATA_DIR/seaweedfs"
+  echo "  Resetting stateful storage (vault, postgres, seaweedfs, stalwart-migrate) for a clean re-import..."
+  # stalwart-migrate's "migrated" record must not outlive the databases it describes.
+  rm -rf "$DATA_DIR/vault" "$DATA_DIR/postgres" "$DATA_DIR/seaweedfs" "$DATA_DIR/stalwart-migrate" "$DATA_DIR/stalwart-migrate.discarding"
   init_data_layout
 }
 
@@ -142,12 +143,16 @@ if [ "$CONFIG_ONLY" -ne 1 ]; then
   echo "============================================"
   echo ""
 
-  if command -v systemctl > /dev/null 2>&1 && systemctl is-active --quiet stargate 2>/dev/null; then
-    echo "Stopping the stargate service..."
-    systemctl stop stargate || true
+  # Also ends a start still activating; stop.sh only stops the containers, hence `ps -aq` below.
+  if command -v systemctl > /dev/null 2>&1; then
+    case "$(systemctl is-active stargate 2>/dev/null || true)" in
+      active|activating) echo "Stopping the stargate service..."; systemctl stop stargate || true ;;
+    esac
   fi
 
-  if compose ps -aq 2>/dev/null | grep -q .; then
+  # Captured first: `grep -q` exits at its match and SIGPIPEs compose, which pipefail reads as no match.
+  CONTAINER_IDS="$(compose ps -aq 2>/dev/null || true)"
+  if [ -n "$CONTAINER_IDS" ]; then
     echo "Removing existing containers..."
     compose down --remove-orphans 2>/dev/null || true
     echo "  ✓ Services stopped"
@@ -535,8 +540,12 @@ echo "  7. Starting Infrastructure Services"
 echo "============================================"
 echo ""
 
-# See start.sh: recreate every container so a changed network is applied cleanly.
-compose --profile '*' up --no-start --force-recreate
+# As in start.sh: recreate every container; `tools` is only parked, best-effort.
+STACK_PROFS=()
+ALL_PROFS="$(compose config --profiles)"
+for p in $(grep -vx tools <<<"$ALL_PROFS" || true); do STACK_PROFS+=(--profile "$p"); done
+compose "${STACK_PROFS[@]}" up --no-start --force-recreate
+compose --profile tools up --no-start stalwart-migrate >/dev/null 2>&1 || true
 
 echo "Starting PostgreSQL, Vault, SeaweedFS..."
 compose up -d postgres vault seaweedfs
@@ -597,14 +606,39 @@ echo ""
 # Verify databases exist
 echo "Verifying databases..."
 MISSING_DBS=0
-for DB in smimekeys_client policy irisagent mxengine dashboard keycloak stalwart; do
-  if docker exec stargate-postgres psql -U "$POSTGRES_USER" -lqt | cut -d \| -f 1 | grep -qw "$DB"; then
+# Listed once: `grep -q` on the live pipeline can SIGPIPE psql, and pipefail then reports a present database as missing.
+DB_NAMES="$(docker exec stargate-postgres psql -U "$POSTGRES_USER" -lqt | cut -d \| -f 1)" || DB_NAMES=""
+for DB in smimekeys_client policy irisagent mxengine dashboard keycloak; do
+  if grep -qw "$DB" <<<"$DB_NAMES"; then
     echo "  ✓ $DB exists"
   else
     echo "  ✗ $DB missing"
     MISSING_DBS=$((MISSING_DBS + 1))
   fi
 done
+# Stalwart: `stalwart` (0.16) and/or `stalwart_v1` (1.x). Count tables, not databases: the
+# init SQL creates both empty. A missing database counts as 0; a failed query stops the restore.
+db_table_count() {
+  local exists
+  exists="$(docker exec stargate-postgres psql -U "$POSTGRES_USER" -v ON_ERROR_STOP=1 -d postgres -tAc \
+    "SELECT count(*) FROM pg_database WHERE datname='$1'")" || return 1
+  if [ "$exists" != 1 ]; then echo 0; return 0; fi
+  docker exec stargate-postgres psql -U "$POSTGRES_USER" -v ON_ERROR_STOP=1 -d "$1" -tAc \
+    "SELECT count(*) FROM pg_class c JOIN pg_namespace s ON s.oid=c.relnamespace WHERE c.relkind='r' AND s.nspname='public'"
+}
+if ! STALWART_016_TABLES="$(db_table_count stalwart)" || ! STALWART_V1_TABLES="$(db_table_count stalwart_v1)"; then
+  echo "ERROR: cannot count the tables of the Stalwart databases; see the psql error above." >&2
+  exit 1
+fi
+STALWART_STORES=""
+if [ "$STALWART_016_TABLES" -gt 0 ]; then STALWART_STORES="stalwart (0.16 store, $STALWART_016_TABLES tables)"; fi
+if [ "$STALWART_V1_TABLES" -gt 0 ]; then STALWART_STORES="${STALWART_STORES:+$STALWART_STORES, }stalwart_v1 (1.x store, $STALWART_V1_TABLES tables)"; fi
+if [ -n "$STALWART_STORES" ]; then
+  echo "  ✓ $STALWART_STORES"
+else
+  echo "  ✗ no Stalwart store restored (stalwart and stalwart_v1 are both empty)"
+  MISSING_DBS=$((MISSING_DBS + 1))
+fi
 # The full-dump restore pipes through `head`, so its exit status can't be
 # trusted; treat a missing expected DB as a hard restore failure instead of
 # printing a green checkmark over lost data.
@@ -613,6 +647,46 @@ if [ "$MISSING_DBS" -gt 0 ]; then
   echo "ERROR: $MISSING_DBS expected database(s) missing after restore — the full dump did not apply cleanly."
   echo "  Inspect the restore output above and $BACKUP_CONTENT/database/full_dump.sql"
   exit 1
+fi
+
+# Which Stalwart store is live? With backup.sh's migration record, restore it; without it but
+# with both stores populated, the backup was taken on 0.16 after a rollback: the 1.x copy is stale.
+STALWART_MIGRATED_RECORD="$BACKUP_CONTENT/database/stalwart-migrated"
+if [ -f "$STALWART_MIGRATED_RECORD" ] && [ "$STALWART_V1_TABLES" -eq 0 ]; then
+  echo ""
+  echo "ERROR: this backup was taken after the Stalwart 1.x cutover, but stalwart_v1 is empty"
+  echo "  after the restore -- the full dump did not apply cleanly."
+  echo "  Inspect the restore output above and $BACKUP_CONTENT/database/full_dump.sql"
+  exit 1
+elif [ -f "$STALWART_MIGRATED_RECORD" ]; then
+  echo "  Restoring the Stalwart migration record (stalwart_v1 is the live store)..."
+  mkdir -p "$DATA_DIR/stalwart-migrate" && chmod 700 "$DATA_DIR/stalwart-migrate"
+  install -m 600 "$STALWART_MIGRATED_RECORD" "$DATA_DIR/stalwart-migrate/migrated"
+elif [ "$STALWART_V1_TABLES" -gt 0 ] && [ "$STALWART_016_TABLES" -gt 0 ]; then
+  # An earlier set-aside store may hold older 1.x mail: keep it and use a new name instead.
+  ASIDE_DB=stalwart_v1_superseded
+  SUP_COUNT="$(docker exec stargate-postgres psql -U "$POSTGRES_USER" -d postgres -tAc \
+    "SELECT count(*) FROM pg_database WHERE datname = 'stalwart_v1_superseded'")" || SUP_COUNT=""
+  case "$SUP_COUNT" in
+    0) ;;
+    1) ASIDE_DB="stalwart_v1_superseded_$(date +%Y%m%d%H%M%S)" ;;
+    *) echo "ERROR: cannot list the Stalwart databases (psql error above); run restore.sh again." >&2; exit 1 ;;
+  esac
+  echo "  No migration record in this backup: the 0.16 store was live when it was taken."
+  echo "  Setting the stale stalwart_v1 copy aside as $ASIDE_DB (it may hold mail"
+  echo "  received under 1.x before the rollback); the 0.16 store is migrated on start."
+  if [ "$ASIDE_DB" != stalwart_v1_superseded ]; then
+    echo "  stalwart_v1_superseded from an earlier cycle is kept too. Once neither is needed:"
+    echo "  docker exec stargate-postgres dropdb -U $POSTGRES_USER <name>"
+  fi
+  # Terminate stray sessions first: RENAME fails on a busy database.
+  docker exec stargate-postgres psql -U "$POSTGRES_USER" -v ON_ERROR_STOP=1 -d postgres -qc \
+    "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'stalwart_v1'" -qc \
+    "ALTER DATABASE stalwart_v1 RENAME TO $ASIDE_DB" \
+    || { echo "ERROR: could not set stalwart_v1 aside as $ASIDE_DB (psql error above);" >&2
+         echo "  the restore stopped after the databases: Vault and the stack start did not run." >&2
+         echo "  Fix the cause and run restore.sh again with the same archive." >&2
+         exit 1; }
 fi
 echo ""
 

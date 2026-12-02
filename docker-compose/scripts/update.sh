@@ -207,6 +207,7 @@ if [ -n "$RELEASE_TAG" ]; then
   # regenerating .env instead of silently doing a full restart.
   export STARGATE_UPDATE_RELEASE="$RELEASE_TAG"
   export STARGATE_UPDATE_ENV_ONLY="$ENV_ONLY"
+  export STARGATE_UPDATE_FROM="$CURRENT_VERSION"
   exec "$SCRIPT_DIR/update.sh"
 fi
 
@@ -237,9 +238,60 @@ fi
 # Pull new images and restart changed services. Deliberately NOT --quiet:
 # Compose's own per-service progress ("Pulling mxengine ... done") is exactly
 # the visibility that was missing when diagnosing past update issues -- a
-# silent multi-minute block here reads as a hang.
+# silent multi-minute block here reads as a hang. Pulling changes no running container, and
+# it goes before the store check below, which can stop 0.16: mail must not wait on a download.
 echo "=== Pulling images ==="
 compose pull
+# `pull` skips the tools profile; the migration would otherwise fetch its image inside a 300 s limit.
+compose --profile tools pull stalwart-migrate >/dev/null 2>&1 || true
+
+# The Stalwart store check runs before any recreate: if the migration refuses, only the checkout
+# changed. --no-recreate: a new Postgres pin must not replace the live container here; this only
+# starts Postgres if the stack was stopped.
+echo ""
+echo "=== Checking the Stalwart store ==="
+V0_WAS_RUNNING="$(docker inspect -f '{{.State.Running}}' stargate-stalwart 2>/dev/null || true)"
+compose up -d --no-recreate postgres
+MIGRATE_RC=0
+"$SCRIPT_DIR/stalwart-migrate.sh" auto || MIGRATE_RC=$?
+if [ "$MIGRATE_RC" -ne 0 ]; then
+  echo "ERROR: Stalwart store migration failed; services not recreated." >&2
+  if [ "$MIGRATE_RC" -eq 4 ]; then
+    echo "  Stalwart 1.x may hold mail that 0.16 lacks; do NOT go back to an older release." >&2
+    echo "  Fix the cause shown above and run this script again." >&2
+  elif [ "$MIGRATE_RC" -eq 5 ]; then
+    echo "  Another stalwart-migrate run (e.g. the boot-time start) holds the lock. Wait until it" >&2
+    echo "  ends, then run this script again; do NOT go back to an older release meanwhile." >&2
+  else
+    PREV_TAG="<previous tag>"
+    if [ -n "${STARGATE_UPDATE_FROM:-}" ] && git rev-parse -q --verify "refs/tags/$STARGATE_UPDATE_FROM" >/dev/null; then
+      PREV_TAG="$STARGATE_UPDATE_FROM"
+    fi
+    # The checkout is already on the new release: the next start.sh would fail the same way.
+    echo "  The 0.16 store was NOT modified. Go back to the previous release now, before a" >&2
+    echo "  restart or reboot takes the whole stack down: ./scripts/update.sh --release $PREV_TAG" >&2
+  fi
+  exit 1
+fi
+
+# The migration above may have stopped a running 0.16 for its final pass. Any exit before 1.x
+# replaces it (a failed step, or a signal, which leaves $? at 0 in an EXIT trap) must not leave
+# the box without a mail server. Once 1.x is up the image check below no longer matches.
+restart_016_if_stopped() {
+  local state
+  state="$(docker inspect -f '{{.Config.Image}} {{.State.Running}}' stargate-stalwart 2>/dev/null || true)"
+  if [ "$V0_WAS_RUNNING" = true ] && [[ "$state" == *:v0.*" false" ]]; then
+    "$SCRIPT_DIR/stalwart-migrate.sh" restart-016 || true
+  fi
+}
+on_exit() {
+  restart_016_if_stopped
+  # Once 1.x has started on a new copy it may hold mail, however this run ended.
+  if [ "${SEED_ROLES:-0}" = 1 ]; then "$SCRIPT_DIR/stalwart-migrate.sh" copy-started || true; fi
+}
+trap on_exit EXIT
+trap 'exit 143' TERM
+trap 'exit 130' INT
 
 # vault.hcl is a bind mount, so a plain `up -d` would keep the old process.
 echo ""
@@ -267,8 +319,26 @@ fi
 
 echo ""
 echo "=== Recreating services ==="
-compose up -d --remove-orphans
-if ! compose config --services 2>/dev/null | grep -qx idagent; then
+# Re-seed default-role permissions only right after a copy into 1.x (see start.sh).
+SEED_ROLES=0
+if "$SCRIPT_DIR/stalwart-migrate.sh" seed-roles; then
+  SEED_ROLES=1
+  export STALWART_UPDATE_ROLE_PERMISSIONS=true
+fi
+if ! compose up -d --remove-orphans; then
+  echo "ERROR: services failed to come up; the update is only half applied." >&2
+  SW_IMAGE="$(docker inspect -f '{{.Config.Image}}' stargate-stalwart 2>/dev/null || true)"
+  if [[ "$SW_IMAGE" == *:v0.* ]]; then
+    # The EXIT trap (restart_016_if_stopped) restarts 0.16 if it was running before the check.
+    echo "  Stalwart is still 0.16 (kept running if it was before). Fix the cause above and run this" >&2
+    echo "  script again; it re-checks the store and migrates again if 0.16 has taken mail since." >&2
+  fi
+  exit 1
+fi
+if [ "$SEED_ROLES" = 1 ]; then "$SCRIPT_DIR/stalwart-migrate.sh" seed-roles-done; fi
+# Captured first: `grep -q` exits at its match and SIGPIPEs compose, which pipefail reads as no match.
+SERVICES="$(compose config --services 2>/dev/null || true)"
+if ! grep -qx idagent <<<"$SERVICES"; then
   docker stop stargate-idagent >/dev/null 2>&1 || true
 fi
 
@@ -277,6 +347,10 @@ if stalwart_restart_requested; then
   echo "Stalwart listener settings changed; restarting it so they apply..."
   compose restart stalwart || echo "WARNING: could not restart stalwart" >&2
 fi
+
+# The 0.16 relay route logins the copy could not carry (see start.sh).
+"$SCRIPT_DIR/stalwart-migrate.sh" apply-relay-creds \
+  || echo "WARNING: could not set the migrated relay route credentials; the next start retries." >&2
 
 # Handle Dozzle enable/disable and credential updates
 update_dozzle() {
@@ -305,6 +379,10 @@ update_dozzle() {
 }
 
 update_dozzle
+
+# A created, never started container keeps the migration tool's image from the prune below.
+compose --profile tools up --no-start stalwart-migrate >/dev/null 2>&1 \
+  || echo "WARNING: could not create the stalwart-migrate container; the prune may remove its image." >&2
 
 # Clean up stale Docker resources (old images, orphaned volumes, build cache)
 echo ""
