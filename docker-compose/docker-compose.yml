@@ -168,7 +168,7 @@ services:
   # Vault initialization container
   vault-init:
     # renovate: datasource=docker depName=healthinfonetag/gateway-init
-    image: healthinfonetag/gateway-init:v0.0.2
+    image: healthinfonetag/gateway-init:cbc5ec87
     container_name: stargate-vault-init
     user: root
     logging: *default-logging
@@ -223,7 +223,7 @@ services:
   # configured value fails), the script exits cleanly without touching anything.
   keycloak-init:
     # renovate: datasource=docker depName=healthinfonetag/gateway-init
-    image: healthinfonetag/gateway-init:v0.0.2
+    image: healthinfonetag/gateway-init:cbc5ec87
     container_name: stargate-keycloak-init
     logging: *default-logging
     depends_on:
@@ -264,7 +264,7 @@ services:
   # substituting KEYCLOAK_APISIX_CLIENT_SECRET with envsubst.
   apisix-init:
     # renovate: datasource=docker depName=healthinfonetag/gateway-init
-    image: healthinfonetag/gateway-init:v0.0.2
+    image: healthinfonetag/gateway-init:cbc5ec87
     container_name: stargate-apisix-init
     logging: *default-logging
     volumes:
@@ -1063,7 +1063,7 @@ services:
 
   stalwart-provision:
     # renovate: datasource=docker depName=healthinfonetag/gateway-init
-    image: healthinfonetag/gateway-init:v0.0.2
+    image: healthinfonetag/gateway-init:cbc5ec87
     container_name: stargate-stalwart-provision
     restart: "no"
     logging: *default-logging
@@ -1090,7 +1090,7 @@ services:
 
   mtaconf:
     # renovate: datasource=docker depName=healthinfonetag/mtaconf
-    image: healthinfonetag/mtaconf:v0.0.13
+    image: healthinfonetag/mtaconf:b1307141
     container_name: stargate-mtaconf
     restart: unless-stopped
     logging: *default-logging
