@@ -805,7 +805,7 @@ services:
 
   dashboard:
     # renovate: datasource=docker depName=healthinfonetag/dashboard
-    image: healthinfonetag/dashboard:v0.0.187
+    image: healthinfonetag/dashboard:v0.0.189-updateVereignUi
     container_name: stargate-dashboard
     restart: unless-stopped
     logging: *default-logging
