@@ -128,11 +128,12 @@ loki.process "trace_ids" {
     selector = "{service=\"mxengine\"}"
 
     stage.json {
-      expressions = { mx_id = "id", mx_origin_id = "originalID", message_id = "emailMessageID", hin_id = "hinMessageID" }
+      expressions = { mx_id = "id", mx_origin_id = "originalID", message_id = "emailMessageID", hin_id = "hinMessageID", in_reply_to = "inReplyTo", seal_reply = "sealReply" }
     }
 
+    // in_reply_to links a reply (also a patient's Verapp reply, seal_reply) to its original.
     stage.structured_metadata {
-      values = { mx_id = "", mx_origin_id = "", message_id = "", hin_id = "" }
+      values = { mx_id = "", mx_origin_id = "", message_id = "", hin_id = "", in_reply_to = "", seal_reply = "" }
     }
   }
 
