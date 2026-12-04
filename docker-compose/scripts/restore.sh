@@ -806,13 +806,16 @@ echo "  What was restored:"
 echo "  ------------------"
 echo "  ✓ Customer configuration"
 echo "  ✓ Database (all tables and data)"
-echo "  ✓ Vault keys"
+echo "  ✓ Vault initialized fresh (new unseal keys and service tokens)"
 if [ "$VAULT_IN_ARCHIVE" = true ]; then
   if [ "$VAULT_RESTORE_INCOMPLETE" = true ]; then
     echo "  ✗ Vault secrets: INCOMPLETE, $RESTORED_SECRETS restored"
   else
-    echo "  ✓ Vault secrets: $RESTORED_SECRETS (S/MIME keys, DKIM/ARC and TLS keys, WG key, ...)"
+    echo "  ✓ Vault secrets: $RESTORED_SECRETS restored"
   fi
+  vault_kv_print_counts
+else
+  echo "  ✗ Vault secrets: none in this archive"
 fi
 if [ $CERT_COUNT -gt 0 ]; then
   echo "  ✓ S/MIME certificates ($CERT_COUNT files)"

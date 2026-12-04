@@ -152,12 +152,13 @@ if [ -n "$RELEASE_TAG" ]; then
     echo "=== Skipping backup (--skip-backup) ==="
   else
     echo "=== Backing up before update (this can take a few minutes) ==="
-    # Exit 3: the archive exists but its Vault section is incomplete. An update
-    # does not modify KV data, so the rollback point is still usable.
+    # Exit 3: the archive exists but is incomplete (Vault section, or
+    # customer-config.sh missing). An update changes neither, so it leaves
+    # recovery no worse than it already is.
     BACKUP_RC=0
     "$SCRIPT_DIR/backup.sh" --label "${CURRENT_VERSION}-pre_update" || BACKUP_RC=$?
     if [ "$BACKUP_RC" -eq 3 ]; then
-      echo "WARNING: pre-update backup is missing Vault secrets; continuing." >&2
+      echo "WARNING: pre-update backup is incomplete (see the errors above); continuing." >&2
     elif [ "$BACKUP_RC" -ne 0 ]; then
       echo "ERROR: pre-update backup failed (exit $BACKUP_RC); aborting." >&2
       exit "$BACKUP_RC"

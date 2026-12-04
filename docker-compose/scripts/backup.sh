@@ -8,8 +8,8 @@ set -eo pipefail
 #                  to filesystem-safe characters. Purely cosmetic -- restore.sh
 #                  treats the archive name as an opaque path either way.
 #
-# Exit codes: 0 complete; 3 archive written but its Vault section is incomplete;
-# anything else, no usable archive.
+# Exit codes: 0 complete; 3 archive written but incomplete (Vault section
+# incomplete or customer-config.sh missing); anything else, no usable archive.
 LABEL=""
 CONFIG_ONLY=0
 while [ "$#" -gt 0 ]; do
@@ -317,11 +317,8 @@ else
     VAULT_BACKUP_INCOMPLETE=true
   else
     VAULT_SECRETS_COUNT=0
-    
-    # List of KV mounts to backup
-    VAULT_MOUNTS=("secret-smimekeys-client" "secret-irisagent" "secret-policy" "secret-mxengine" "secret-mtaconf" "secret-idagent" "secret-mailauth")
-    
-    for mount in "${VAULT_MOUNTS[@]}"; do
+
+    for mount in "${VAULT_KV_MOUNTS[@]}"; do
       echo "  Backing up: $mount..."
       vault_kv_backup_path "$mount" "" "$BACKUP_SUBDIR/vault/$mount"
     done
@@ -378,6 +375,12 @@ echo "  7. Creating Backup Manifest"
 echo "============================================"
 echo ""
 
+INDIVIDUAL_DUMPS=$(find "$BACKUP_SUBDIR/database" -maxdepth 1 -name '*.sql' ! -name full_dump.sql | wc -l)
+HAS_VAULT_KEYS=$([ -f "$BACKUP_SUBDIR/secrets/vault-keys.json" ] && echo "true" || echo "false")
+HAS_CUSTOMER_CONFIG=$([ -f "$BACKUP_SUBDIR/config/customer-config.sh" ] && echo "true" || echo "false")
+HAS_WG_KEY=$(grep -qs 'WG_PRIVATE_KEY="[^"]\+"' "$BACKUP_SUBDIR/config/customer-config.sh" && echo "true" || echo "false")
+HAS_SMIME_CSR=$([ -f "$BACKUP_SUBDIR/secrets/signing-key.csr" ] && echo "true" || echo "false")
+
 cat > "$BACKUP_SUBDIR/manifest.json" << EOF
 {
   "backup_version": "2.0",
@@ -390,12 +393,12 @@ cat > "$BACKUP_SUBDIR/manifest.json" << EOF
   "contents": {
     "database": {
       "full_dump": true,
-      "individual_dumps": $(ls "$BACKUP_SUBDIR/database"/*.sql 2>/dev/null | wc -l)
+      "individual_dumps": $INDIVIDUAL_DUMPS
     },
-    "vault_keys": $([ -f "$BACKUP_SUBDIR/secrets/vault-keys.json" ] && echo "true" || echo "false"),
+    "vault_keys": $HAS_VAULT_KEYS,
     "vault_secrets": ${VAULT_SECRETS_COUNT:-0},
-    "customer_config": $([ -f "$BACKUP_SUBDIR/config/customer-config.sh" ] && echo "true" || echo "false"),
-    "smime_csr": $([ -f "$BACKUP_SUBDIR/secrets/signing-key.csr" ] && echo "true" || echo "false"),
+    "customer_config": $HAS_CUSTOMER_CONFIG,
+    "smime_csr": $HAS_SMIME_CSR,
     "certificates": $CERT_COUNT,
     "s3_objects": ${S3_OBJ_COUNT:-0}
   }
@@ -429,16 +432,31 @@ echo ""
 echo "  Contents:"
 echo "  ---------"
 echo "  • Full PostgreSQL dump (all databases)"
-echo "  • Individual database dumps"
-echo "  • Vault unseal keys and tokens"
+echo "  • Individual database dumps: $INDIVIDUAL_DUMPS"
+if [ "$HAS_VAULT_KEYS" = true ]; then
+  echo "  • Vault unseal keys and tokens"
+else
+  echo "  ✗ Vault unseal keys and tokens: NOT in this archive (restore initializes a new Vault)"
+fi
 if [ "$VAULT_BACKUP_INCOMPLETE" = true ]; then
   echo "  ✗ Vault KV secrets: INCOMPLETE, ${VAULT_SECRETS_COUNT:-0} backed up"
 else
-  echo "  • Vault KV secrets: ${VAULT_SECRETS_COUNT:-0} (S/MIME keys, DKIM/ARC and TLS keys, WG key, ...)"
+  echo "  • Vault KV secrets: ${VAULT_SECRETS_COUNT:-0}"
 fi
+vault_kv_print_counts
 echo "  • S3 objects: ${S3_OBJ_COUNT:-0}"
-echo "  • Customer configuration (with WireGuard key)"
-echo "  • S/MIME CSR and certificates"
+if [ "$HAS_CUSTOMER_CONFIG" != true ]; then
+  echo "  ✗ Customer configuration: MISSING, restore.sh will reject this archive"
+elif [ "$HAS_WG_KEY" = true ]; then
+  echo "  • Customer configuration (with WireGuard key)"
+else
+  echo "  • Customer configuration (no WireGuard key)"
+fi
+if [ "$HAS_SMIME_CSR" = true ]; then
+  echo "  • S/MIME CSR, certificates: $CERT_COUNT"
+else
+  echo "  - S/MIME CSR: none, certificates: $CERT_COUNT"
+fi
 echo ""
 echo "  To restore on a new machine:"
 echo "  ----------------------------"
@@ -458,8 +476,16 @@ echo ""
 # -- a partial backup still beats none -- but the exit code has to say so, or
 # cron reports success over missing keys. A distinct code lets update.sh tell
 # this apart from a backup that produced nothing.
+BACKUP_INCOMPLETE=false
 if [ "$VAULT_BACKUP_INCOMPLETE" = true ]; then
   echo "ERROR: the Vault section of this archive is INCOMPLETE (see above)." >&2
+  BACKUP_INCOMPLETE=true
+fi
+if [ "$HAS_CUSTOMER_CONFIG" != true ]; then
+  echo "ERROR: customer-config.sh is not in this archive; restore.sh will reject it." >&2
+  BACKUP_INCOMPLETE=true
+fi
+if [ "$BACKUP_INCOMPLETE" = true ]; then
   echo "  $ARCHIVE_PATH exists but must not be relied on for recovery." >&2
   exit 3
 fi
