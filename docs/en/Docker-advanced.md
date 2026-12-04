@@ -969,7 +969,6 @@ docker-compose/
     ├── send-logs-to-support.sh    # Paste logs online and get a link that you will provide to support
     ├── start.sh                   # Start services + unseal Vault
     ├── stop.sh                    # Stop containers (preserves data)
-    ├── test-readonly-tree.sh      # Asserts nothing above ever gets written to
     └── update.sh
 ```
 
