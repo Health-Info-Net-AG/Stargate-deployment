@@ -875,7 +875,7 @@ services:
 
   dashboard:
     # renovate: datasource=docker depName=healthinfonetag/dashboard
-    image: healthinfonetag/dashboard:f5d0519a
+    image: healthinfonetag/dashboard:561c872c
     container_name: stargate-dashboard
     restart: unless-stopped
     logging:
