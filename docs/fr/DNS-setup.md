@@ -41,11 +41,7 @@ Exemple:
 mail.example.ch.    A    128.140.117.200
 ```
 
-Si HIN Gateway dispose d'une adresse IPv6, ajoutez également un enregistrement AAAA:
-
-```plain
-mail.example.ch.    AAAA    2a01:4f8:c012:1234::1
-```
+N'ajoutez pas d'enregistrement AAAA pour ce nom d'hôte, même si le serveur dispose d'une adresse IPv6. HIN Gateway reçoit les courriels uniquement en IPv4. Les serveurs de courrier externes qui essaient d'abord IPv6 échoueraient et devraient se rabattre sur IPv4.
 
 **Pourquoi**: Les serveurs de courrier externes se connectent à ce nom d'hôte pour livrer les courriels. Sans l'enregistrement A, l'enregistrement MX ci-dessous n'est pas résolvable.
 

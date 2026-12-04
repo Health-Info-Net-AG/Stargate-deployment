@@ -41,11 +41,7 @@ Example:
 mail.example.ch.    A    128.140.117.200
 ```
 
-If the HIN Gateway has an IPv6 address, add an AAAA record as well:
-
-```plain
-mail.example.ch.    AAAA    2a01:4f8:c012:1234::1
-```
+Do not add an AAAA record for this hostname, even if the server has an IPv6 address. The HIN Gateway receives mail over IPv4 only, so external mail servers that try IPv6 first would fail and have to fall back to IPv4.
 
 **Why**: External mail servers connect to this hostname to deliver mail. Without the A record, the MX record below is unresolvable.
 
