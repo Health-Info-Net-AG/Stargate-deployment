@@ -495,7 +495,7 @@ services:
 
   irisagent:
     # renovate: datasource=docker depName=healthinfonetag/irisagent
-    image: healthinfonetag/irisagent:05be3650
+    image: healthinfonetag/irisagent:5128ce8c
     container_name: stargate-irisagent
     restart: unless-stopped
     logging:
