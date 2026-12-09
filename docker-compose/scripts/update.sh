@@ -52,6 +52,7 @@ STARGATE_SOURCE_ONLY=1 source "$SCRIPT_DIR/install.sh"
 . "$SCRIPT_DIR/lib/manifest.sh"
 . "$SCRIPT_DIR/lib/keycloak-sync.sh"
 . "$SCRIPT_DIR/lib/network.sh"
+. "$SCRIPT_DIR/lib/snmp.sh"
 
 # Parse arguments. ENV_ONLY defaults from STARGATE_UPDATE_ENV_ONLY so that
 # `--release <tag> --env-only` survives the flag-less re-exec below: without
@@ -305,6 +306,9 @@ update_dozzle() {
 }
 
 update_dozzle
+
+echo ""
+apply_snmp_config || true
 
 # Clean up stale Docker resources (old images, orphaned volumes, build cache)
 echo ""

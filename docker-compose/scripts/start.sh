@@ -10,6 +10,7 @@ KEYS_FILE="$SECRETS_DIR/vault-keys.json"
 . "$SCRIPT_DIR/lib/vault-tokens.sh"
 . "$SCRIPT_DIR/lib/network.sh"
 . "$SCRIPT_DIR/lib/keycloak-sync.sh"
+. "$SCRIPT_DIR/lib/snmp.sh"
 
 cd "$PROJECT_DIR"
 
@@ -50,6 +51,8 @@ fi
 if ! STARGATE_SOURCE_ONLY=1 bash -c 'set -eo pipefail; source "$1/install.sh"; load_customer_config > /dev/null; generate_tls_cert' _ "$SCRIPT_DIR"; then
   echo "WARNING: could not refresh the TLS certificate in $TLS_DIR - starting with the existing one." >&2
 fi
+
+apply_snmp_config || true
 
 # Recreate every container, all profiles included, before Vault is unsealed. After a
 # network config change compose otherwise keeps stale network IDs and drops DNS aliases.
