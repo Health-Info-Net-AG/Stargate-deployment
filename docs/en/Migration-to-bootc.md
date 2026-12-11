@@ -66,7 +66,7 @@ sudo ./scripts/restore.sh --yes /var/data/restore/*_pre-bootc.tar.gz
 
 `--yes` (or `-y`) skips the interactive confirmation prompt, which is required here since `restore.sh` refuses to run non-interactively without it.
 
-This **replaces all data on the appliance**: it stops the running (fresh) stack, resets `/var/data/{vault,postgres,seaweedfs}`, then re-imports from the archive - the full PostgreSQL dump, Vault unseal keys and KV secrets, S3/object-storage contents, S/MIME CSR and certificates, and `customer-config.sh` (including the WireGuard private key). IP-derived settings such as `KEYCLOAK_PUBLIC_URL`, `DASHBOARD_PUBLIC_URL`, and `MXENGINE_PUBLIC_ADDRESS` are re-derived from the **new** appliance's own IP, not copied from the old VM. On success, `restore.sh` moves the consumed archive to `/var/data/restore/restored/` so a re-run won't trigger on it again.
+This **replaces all data on the appliance**: it stops the running (fresh) stack, resets `/var/data/{vault,postgres,seaweedfs}`, initializes a new Vault (new unseal keys and service tokens), then re-imports from the archive - the full PostgreSQL dump, the Vault KV secrets, S3/object-storage contents, S/MIME CSR and certificates, and `customer-config.sh` (including the WireGuard private key). IP-derived settings such as `KEYCLOAK_PUBLIC_URL`, `DASHBOARD_PUBLIC_URL`, and `MXENGINE_PUBLIC_ADDRESS` are re-derived from the **new** appliance's own IP, not copied from the old VM. On success, `restore.sh` moves the consumed archive to `/var/data/restore/restored/` so a re-run won't trigger on it again.
 
 ## Step 5: CA-side WireGuard re-registration (required manual step)
 

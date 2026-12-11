@@ -4,7 +4,9 @@ set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SCRIPTS_DIR="$(cd "$here/../docker-compose/scripts" && pwd)"
 VAULT_IMAGE="$(grep -m1 -oE 'hashicorp/vault:[^" ]+' "$here/../docker-compose/docker-compose.yml")"
-PG_IMAGE="postgres:18-alpine"
+PG_IMAGE="$(grep -m1 -oE '^\s*image:\s*"?postgres:[^" ]+' "$here/../docker-compose/docker-compose.yml" | sed -E 's/^\s*image:\s*"?//')"
+[ -n "$PG_IMAGE" ] || { echo "ERROR: no postgres image in docker-compose.yml" >&2; exit 1; }
+. "$SCRIPTS_DIR/lib/vault-kv.sh"
 
 fail() { echo "FAIL: $*"; exit 1; }
 
@@ -39,7 +41,7 @@ vx status > /dev/null 2>&1 || fail "dev Vault did not come up"
 for db in policy dashboard; do
   docker exec stargate-postgres createdb -U postgres "$db"
 done
-for m in secret-smimekeys-client secret-irisagent secret-policy secret-mxengine secret-mtaconf secret-idagent secret-mailauth; do
+for m in "${VAULT_KV_MOUNTS[@]}"; do
   vx secrets enable -path="$m" kv-v2 > /dev/null
 done
 vx kv put secret-mailauth/dkim/example.com/sel1 private_key=dkim-key > /dev/null
@@ -76,6 +78,7 @@ expect_out complete "      TLS keys and SMTP passwords: 1"
 expect_out complete "      DKIM/ARC keys: 1"
 expect_no_out complete "DKIM/ARC and TLS keys, WG key"
 expect_manifest '.contents.vault_secrets' 2 complete
+expect_manifest '.contents.vault_secrets_complete' true complete
 expect_out complete "• Customer configuration (with WireGuard key)"
 expect_out complete "• S/MIME CSR, certificates: 1"
 expect_manifest '.contents.database.individual_dumps' 2 complete
@@ -99,6 +102,17 @@ expect_out no-wg-key "• Customer configuration (no WireGuard key)"
 expect_out no-wg-key "- S/MIME CSR: none, certificates: 1"
 expect_manifest '.contents.smime_csr' false no-wg-key
 
+cp "$root/vereign/.env" "$root/env.saved"
+printf 'POSTGRES_USER=postgres\nPOSTGRES_PASSWORD=p\n' > "$root/vereign/.env"
+run_backup no-vault-token
+[ "$RC" -eq 3 ] || fail "no-vault-token: exit $RC, expected 3"
+expect_out no-vault-token "✗ Vault KV secrets: INCOMPLETE, 0 backed up"
+expect_no_out no-vault-token "      S/MIME keys:"
+expect_no_out no-vault-token "      DKIM/ARC keys:"
+expect_manifest '.contents.vault_secrets' 0 no-vault-token
+expect_manifest '.contents.vault_secrets_complete' false no-vault-token
+mv "$root/env.saved" "$root/vereign/.env"
+
 mv "$root/vereign/customer-config.sh" "$root/customer-config.sh"
 run_backup no-config
 [ "$RC" -eq 3 ] || fail "no-config: exit $RC, expected 3"
@@ -107,5 +121,6 @@ expect_no_out no-config "• Customer configuration"
 grep -qF "customer-config.sh is not in this archive" "$root/no-config.err" \
   || fail "no-config: stderr lacks the customer-config.sh error: $(cat "$root/no-config.err")"
 expect_manifest '.contents.customer_config' false no-config
+expect_manifest '.contents.vault_secrets_complete' true no-config
 
 echo "PASS"

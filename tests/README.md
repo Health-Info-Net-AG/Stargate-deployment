@@ -41,7 +41,7 @@ for t in tests/test-*.sh; do echo "== $t"; bash "$t" || break; done
 | `test-vault-kv-nested.sh` | `lib/vault-kv.sh` backs up and restores nested KV secrets (TLS, DKIM, ARC keys), counts them per store, and does not count failed imports | Vault |
 | `test-init-vault-guard.sh` | `init-vault.sh` initializes a fresh Vault, unseals with the same keys after a restart, and refuses to initialize over existing keys unless `VAULT_ALLOW_REINIT=true` | Vault, `gateway-init` |
 | `test-backup-restore.sh` | `backup.sh` reads its inputs from `STARGATE_DATA_DIR` and writes the archive only to `backups/`; the archived `customer-config.sh` and `.env` match the originals | Postgres |
-| `test-backup-summary.sh` | `backup.sh` summary, manifest and exit code for a complete archive, a missing `vault-keys.json`, no WireGuard key or CSR, and a missing `customer-config.sh` (exit 3); Vault secrets listed per store | Postgres, Vault |
+| `test-backup-summary.sh` | `backup.sh` summary, manifest and exit code for a complete archive, a missing `vault-keys.json`, no WireGuard key or CSR, no Vault token (exit 3, `vault_secrets_complete: false`, no per-store list) and a missing `customer-config.sh` (exit 3); Vault secrets listed per store | Postgres, Vault |
 
 ## Adding a test
 

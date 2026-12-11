@@ -300,6 +300,7 @@ fi
 export VAULT_TOKEN
 
 VAULT_BACKUP_INCOMPLETE=false
+VAULT_KV_READ=false
 VAULT_ERR=$(mktemp)
 trap 'rm -f "$VAULT_ERR"' EXIT
 
@@ -317,6 +318,7 @@ else
     VAULT_BACKUP_INCOMPLETE=true
   else
     VAULT_SECRETS_COUNT=0
+    VAULT_KV_READ=true
 
     for mount in "${VAULT_KV_MOUNTS[@]}"; do
       echo "  Backing up: $mount..."
@@ -380,6 +382,7 @@ HAS_VAULT_KEYS=$([ -f "$BACKUP_SUBDIR/secrets/vault-keys.json" ] && echo "true" 
 HAS_CUSTOMER_CONFIG=$([ -f "$BACKUP_SUBDIR/config/customer-config.sh" ] && echo "true" || echo "false")
 HAS_WG_KEY=$(grep -qs 'WG_PRIVATE_KEY="[^"]\+"' "$BACKUP_SUBDIR/config/customer-config.sh" && echo "true" || echo "false")
 HAS_SMIME_CSR=$([ -f "$BACKUP_SUBDIR/secrets/signing-key.csr" ] && echo "true" || echo "false")
+VAULT_SECRETS_COMPLETE=$([ "$VAULT_BACKUP_INCOMPLETE" = true ] && echo "false" || echo "true")
 
 cat > "$BACKUP_SUBDIR/manifest.json" << EOF
 {
@@ -397,6 +400,7 @@ cat > "$BACKUP_SUBDIR/manifest.json" << EOF
     },
     "vault_keys": $HAS_VAULT_KEYS,
     "vault_secrets": ${VAULT_SECRETS_COUNT:-0},
+    "vault_secrets_complete": $VAULT_SECRETS_COMPLETE,
     "customer_config": $HAS_CUSTOMER_CONFIG,
     "smime_csr": $HAS_SMIME_CSR,
     "certificates": $CERT_COUNT,
@@ -443,7 +447,9 @@ if [ "$VAULT_BACKUP_INCOMPLETE" = true ]; then
 else
   echo "  • Vault KV secrets: ${VAULT_SECRETS_COUNT:-0}"
 fi
-vault_kv_print_counts
+if [ "$VAULT_KV_READ" = true ]; then
+  vault_kv_print_counts
+fi
 echo "  • S3 objects: ${S3_OBJ_COUNT:-0}"
 if [ "$HAS_CUSTOMER_CONFIG" != true ]; then
   echo "  ✗ Customer configuration: MISSING, restore.sh will reject this archive"
