@@ -131,8 +131,10 @@ Die folgenden Punkte müssen vor der Installation verfügbar oder bestätigt sei
 | `registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com` | `443` | TCP | Docker-Hub-Image-Registry |
 | `quay.io` | `443` | TCP | Container-Registry (Keycloak, oauth2-proxy) |
 | `github.com` | `443` | TCP | Richtlinien-Repository (policy-sync) |
+| `release-assets.githubusercontent.com`, `objects.githubusercontent.com` | `443` | TCP | GitHub-Release-Downloads (`github.com` leitet hierhin weiter): Stalwart-Web-Admin-Paket und Spamfilter-Regeln. Freigabe per Hostname, die IP-Adressen wechseln. Ist der Zugriff gesperrt, wartet Stalwart bei jedem Start 60 s auf den Download und der Start des Gateways kann fehlschlagen. |
+| `database.clamav.net` | `443` | TCP | ClamAV-Virensignatur-Updates. Freigabe per Hostname, die IP-Adressen wechseln (Cloudflare). Ist der Zugriff gesperrt, hat ClamAV keine Signaturdatenbank und alle E-Mails über das Gateway werden zurückgestellt (`451 4.3.5`). |
 | Ihr eigener Loki-Endpunkt (z. B. `loki.example.com`) | `443` | TCP | Optional. Nur erforderlich, wenn Sie eine eigene Loki-Instanz bereitstellen, an die der Stack Logs senden soll (Alloy → Loki) |
-| Update-Server von Alpine, AlmaLinux, clamav usw. | `80, 443` | TCP | Verschiedene Update-Server - https://hub.docker.com/ https://database.clamav.net|
+| Update-Server von Alpine, AlmaLinux usw. | `80, 443` | TCP | Verschiedene Update-Server - https://hub.docker.com/ |
 | Ziel-Mailserver | `25` | TCP | Zustellung ausgehender E-Mails via MX-Lookup oder Zustellung an den nächsten MTA, der als Outbound-Server konfiguriert ist. |
 | DNS-Server | `53` | UDP+TCP | Ausgehend an öffentliche DNS-Server |
 | `ntp.metas.ch` (Standard-NTP-Server) | `123` | UDP | NTP synchronisiert die Uhren von Computern, Servern, Netzwerkgeräten und virtuellen Maschinen mit präzisen Zeitquellen |

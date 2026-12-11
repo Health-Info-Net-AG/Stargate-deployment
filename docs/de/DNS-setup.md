@@ -41,11 +41,7 @@ Beispiel:
 mail.example.ch.    A    128.140.117.200
 ```
 
-Wenn HIN Gateway eine IPv6-Adresse hat, fügen Sie auch einen AAAA-Eintrag hinzu:
-
-```plain
-mail.example.ch.    AAAA    2a01:4f8:c012:1234::1
-```
+Fügen Sie für diesen Hostnamen keinen AAAA-Eintrag hinzu, auch wenn der Server eine IPv6-Adresse hat. HIN Gateway empfängt E-Mails nur über IPv4. Externe Mailserver, die zuerst IPv6 versuchen, scheitern sonst und müssen auf IPv4 ausweichen.
 
 **Warum**: Externe Mailserver verbinden sich mit diesem Hostnamen, um E-Mails zuzustellen. Ohne den A-Eintrag ist der unten stehende MX-Eintrag nicht auflösbar.
 
