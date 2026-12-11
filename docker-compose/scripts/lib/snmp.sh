@@ -14,7 +14,11 @@ snmp_valid_source() {
     [ "$o" -le 255 ] || return 1
   done
   [ "$o1.$o2.$o3.$o4" != "0.0.0.0" ] || return 1
-  [ -z "$prefix" ] || [ "$prefix" -le 32 ]
+  [ -z "$prefix" ] && return 0
+  [ "$prefix" -le 32 ] || return 1
+  local ip=$(( (o1 << 24) | (o2 << 16) | (o3 << 8) | o4 ))
+  local mask=$(( (0xFFFFFFFF << (32 - prefix)) & 0xFFFFFFFF ))
+  [ $(( ip & ~mask & 0xFFFFFFFF )) -eq 0 ]
 }
 
 snmp_valid_text() {
@@ -82,7 +86,7 @@ apply_snmp_config() {
   fi
   for src in "${list[@]}"; do
     if ! snmp_valid_source "$src"; then
-      errors+=("SNMP_ALLOWED_SOURCES: '$src' is not an IPv4 address or network (0.0.0.0 and /0 are not allowed)")
+      errors+=("SNMP_ALLOWED_SOURCES: '$src' is not an IPv4 address or network (write a network as its network address, e.g. 10.0.1.0/24 instead of 10.0.1.5/24; 0.0.0.0 and /0 are not allowed)")
     fi
   done
   if ! snmp_valid_text "$location"; then

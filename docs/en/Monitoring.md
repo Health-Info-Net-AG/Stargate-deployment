@@ -166,7 +166,7 @@ The SNMP settings are in `/var/data/vereign/customer-config.sh`:
 |---------|-------------|
 | `SNMP_ENABLED` | `"true"` turns SNMP on, `"false"` (the default) turns it off |
 | `SNMP_COMMUNITY` | Required. 8 to 64 characters from `A-Z`, `a-z`, `0-9` and `. _ ~ -`. Treat it like a password: SNMP v2c sends it unencrypted |
-| `SNMP_ALLOWED_SOURCES` | Required. IPv4 addresses or networks of your monitoring servers, separated by spaces. `0.0.0.0` and `/0` are not accepted |
+| `SNMP_ALLOWED_SOURCES` | Required. IPv4 addresses or networks of your monitoring servers, separated by spaces. Write a network as its network address (`10.0.1.0/24`, not `10.0.1.5/24`). `0.0.0.0` and `/0` are not accepted |
 | `SNMP_LOCATION` | Optional. Reported as `sysLocation` |
 | `SNMP_CONTACT` | Optional. Reported as `sysContact` |
 
@@ -216,7 +216,7 @@ If there is no answer (timeout):
 
 - The HIN Gateway does not answer a wrong community string or an address that is not in `SNMP_ALLOWED_SOURCES`. If there is NAT between the monitoring server and the HIN Gateway, list the address after NAT.
 - Check that your firewall allows UDP port `161`.
-- On the HIN Gateway VM, check that `systemctl is-active snmpd` shows `active`, and look for SNMP messages with the `journalctl` command above.
+- On the HIN Gateway VM, check that `systemctl is-active snmpd` shows `active`, and look for SNMP messages with the `journalctl` command above. Errors in the SNMP service itself are shown by `sudo journalctl -u snmpd`.
 
 ### Turn SNMP off
 

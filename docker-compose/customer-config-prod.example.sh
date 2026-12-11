@@ -207,17 +207,19 @@ DOZZLE_ENABLED="true"
 # Apply changes with: systemctl restart stargate
 # Allow UDP 161 in your firewall only from the monitoring server.
 
-# Set to "true" to enable SNMP
+# SNMP monitoring (VM appliance only): "true" enables it. Apply with: systemctl restart stargate
 SNMP_ENABLED="false"
 
-# Community string: 8-64 characters from A-Z a-z 0-9 . _ ~ -
+# SNMP community string: 8-64 characters from A-Z a-z 0-9 . _ ~ -
 SNMP_COMMUNITY=""
 
-# IPv4 addresses or networks of the monitoring server, separated by spaces (e.g. "10.0.0.5 10.0.1.0/24")
+# SNMP: IPv4 addresses or networks of the monitoring server, e.g. "10.0.0.5 10.0.1.0/24". Allow UDP 161 only from them
 SNMP_ALLOWED_SOURCES=""
 
-# Optional sysLocation and sysContact values
+# SNMP sysLocation (optional)
 SNMP_LOCATION=""
+
+# SNMP sysContact (optional)
 SNMP_CONTACT=""
 
 # ==============================================================================

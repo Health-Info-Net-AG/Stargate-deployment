@@ -107,19 +107,22 @@ for bad in "" short public private "has space1" 'semi;colon' "$(printf 'x%.0s' $
 done
 echo "ok: invalid communities are refused and SNMP is switched off"
 
-for bad in "" 0.0.0.0 0.0.0.0/0 10.0.0.0/0 10.0.0.0/33 256.1.1.1 010.0.0.1 1.2.3 default nms.example.ch "10.0.0.5 ::1" 10.0.0.5/; do
+for bad in "" 0.0.0.0 0.0.0.0/0 10.0.0.0/0 10.0.0.0/33 256.1.1.1 010.0.0.1 1.2.3 default nms.example.ch "10.0.0.5 ::1" 10.0.0.5/ 10.0.1.5/24 10.1.0.0/8 192.168.1.129/25 1.2.3.4/1 "10.0.0.5 10.0.1.5/24"; do
   config SNMP_ENABLED=true SNMP_COMMUNITY=Mon1tor-ing "SNMP_ALLOWED_SOURCES=$bad"
   run
   [ "$rc" -eq 1 ] || fail "source '$bad': rc=$rc"
   grep -q "SNMP_ALLOWED_SOURCES" "$work/out" || fail "source '$bad': no message"
   [ ! -e "$SNMP_COMMUNITY_FILE" ] || fail "source '$bad': file written"
 done
-for good in 10.0.0.5 0.0.0.1 255.255.255.255 10.0.0.0/8 10.0.0.0/32 "10.0.0.5, 10.0.0.6"; do
+config SNMP_ENABLED=true SNMP_COMMUNITY=Mon1tor-ing SNMP_ALLOWED_SOURCES=10.0.1.5/24
+run
+grep -q "network address, e.g. 10.0.1.0/24" "$work/out" || fail "host bits: no network address hint"
+for good in 10.0.0.5 0.0.0.1 255.255.255.255 10.0.0.0/8 10.0.0.0/32 10.0.0.5/32 10.0.1.0/24 192.168.1.128/25 128.0.0.0/1 "10.0.0.5, 10.0.0.6"; do
   config SNMP_ENABLED=true SNMP_COMMUNITY=Mon1tor-ing "SNMP_ALLOWED_SOURCES=$good"
   run
   [ "$rc" -eq 0 ] || fail "source '$good': rc=$rc $(cat "$work/out")"
 done
-echo "ok: sources are checked (IPv4 address or network, no 0.0.0.0, no /0)"
+echo "ok: sources are checked (IPv4 address or network address, no host bits, no 0.0.0.0, no /0)"
 
 for bad in 'say "hi"' 'cost $5' 'a`b`' 'back\slash' "$(printf 'x%.0s' $(seq 256))" "$(printf 'tab\there')"; do
   config "${GOOD[@]}" "SNMP_LOCATION=$bad"

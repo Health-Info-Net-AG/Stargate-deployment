@@ -4,6 +4,7 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 . "$SCRIPT_DIR/lib/paths.sh"
+. "$SCRIPT_DIR/lib/snmp.sh"
 
 cd "$PROJECT_DIR"
 
@@ -82,6 +83,11 @@ if [ "$confirmation" = "DELETE ALL DATA" ]; then
   sudo systemctl disable --now stargate 2>/dev/null || true
   sudo rm -f /etc/systemd/system/stargate.service
   sudo systemctl daemon-reload
+
+  if [ -f "$SNMP_UNIT_DROPIN" ]; then
+    echo "Stopping snmpd..."
+    sudo systemctl stop snmpd 2>/dev/null || true
+  fi
 
   if sudo systemctl list-unit-files greenboot-healthcheck.service >/dev/null 2>&1; then
     echo "Disabling greenboot health check (re-enabled on next successful install)..."

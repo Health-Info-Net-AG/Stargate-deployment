@@ -166,7 +166,7 @@ Les paramètres SNMP se trouvent dans `/var/data/vereign/customer-config.sh` :
 |---------|-------------|
 | `SNMP_ENABLED` | `"true"` active SNMP, `"false"` (valeur par défaut) le désactive |
 | `SNMP_COMMUNITY` | Obligatoire. 8 à 64 caractères parmi `A-Z`, `a-z`, `0-9` et `. _ ~ -`. Traitez-la comme un mot de passe : SNMP v2c la transmet en clair |
-| `SNMP_ALLOWED_SOURCES` | Obligatoire. Adresses ou réseaux IPv4 de vos serveurs de surveillance, séparés par des espaces. `0.0.0.0` et `/0` ne sont pas acceptés |
+| `SNMP_ALLOWED_SOURCES` | Obligatoire. Adresses ou réseaux IPv4 de vos serveurs de surveillance, séparés par des espaces. Indiquez un réseau par son adresse réseau (`10.0.1.0/24`, et non `10.0.1.5/24`). `0.0.0.0` et `/0` ne sont pas acceptés |
 | `SNMP_LOCATION` | Facultatif. Renvoyé comme `sysLocation` |
 | `SNMP_CONTACT` | Facultatif. Renvoyé comme `sysContact` |
 
@@ -216,7 +216,7 @@ En l'absence de réponse (délai dépassé) :
 
 - HIN Gateway ne répond ni à une chaîne de communauté incorrecte, ni à une adresse absente de `SNMP_ALLOWED_SOURCES`. S'il y a du NAT entre le serveur de surveillance et HIN Gateway, indiquez l'adresse après le NAT.
 - Vérifiez que votre pare-feu autorise le port UDP `161`.
-- Sur la VM HIN Gateway, vérifiez que `systemctl is-active snmpd` affiche `active` et recherchez les messages SNMP avec la commande `journalctl` ci-dessus.
+- Sur la VM HIN Gateway, vérifiez que `systemctl is-active snmpd` affiche `active` et recherchez les messages SNMP avec la commande `journalctl` ci-dessus. Les erreurs du service SNMP lui-même s'affichent avec `sudo journalctl -u snmpd`.
 
 ### Désactiver SNMP
 
