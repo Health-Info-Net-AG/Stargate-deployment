@@ -832,9 +832,6 @@ services:
       # (bootc) deployment, so ops-agent features (NTP, OS updates) are on.
       CLIENT_DEPLOYMENT_TYPE: "vm"
 
-      # host:port the MTA hands mail to for content filtering (mxengine SMTP).
-      CONTENT_FILTER: "mxengine:1587"
-
       # Base URL used by the auth library to construct the OAuth redirect_uri.
       # Must match the URL the browser uses to reach the dashboard.
       NEXTAUTH_URL: "${DASHBOARD_PUBLIC_URL:-https://localhost}"
