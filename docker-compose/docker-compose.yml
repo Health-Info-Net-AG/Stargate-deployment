@@ -990,7 +990,7 @@ services:
 
   clamav:
     # renovate: datasource=docker depName=clamav/clamav
-    image: clamav/clamav:1.5.4
+    image: clamav/clamav:1.5.5
     container_name: stargate-clamav
     restart: unless-stopped
     logging: *default-logging
