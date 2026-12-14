@@ -409,7 +409,7 @@ services:
 
   policy:
     # renovate: datasource=docker depName=healthinfonetag/policy
-    image: healthinfonetag/policy:v0.0.15
+    image: healthinfonetag/policy:v0.0.16
     container_name: stargate-policy
     restart: unless-stopped
     logging: *default-logging
