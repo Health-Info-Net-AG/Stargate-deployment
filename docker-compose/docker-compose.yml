@@ -957,7 +957,7 @@ services:
   # Collects app versions from /liveness endpoints for node-exporter
   version-collector:
     # renovate: datasource=docker depName=alpine
-    image: alpine:3.24.4
+    image: alpine:3.25.0
     container_name: stargate-version-collector
     restart: unless-stopped
     logging: *default-logging
@@ -1138,7 +1138,7 @@ services:
 
   alloy:
     # renovate: datasource=docker depName=grafana/alloy
-    image: grafana/alloy:v1.22.0
+    image: grafana/alloy:v1.23.0
     container_name: stargate-alloy
     restart: unless-stopped
     logging: *default-logging
