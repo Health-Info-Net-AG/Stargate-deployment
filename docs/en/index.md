@@ -123,6 +123,7 @@ The following items must be available or confirmed before the installation:
 | `443` | TCP | Used to manage the HIN Gateway through the web dashboard |
 | `8180` | TCP | Used by Keycloak to authenticate users for the HIN Gateway dashboard |
 | `8190` | TCP | Optional. Required for troubleshooting and viewing logs |
+| `161` | UDP | Optional. SNMP monitoring; allow it only from your monitoring servers, see [SNMP](Monitoring.md#snmp) |
 | `22` | TCP | Optional. Required for troubleshooting and modifying configuration |
 
 #### Outbound Network Access (server must reach)
