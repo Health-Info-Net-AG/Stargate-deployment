@@ -81,6 +81,9 @@ Vor der Fortsetzung mit der untenstehenden Exchange-Konfiguration benötigen Sie
 
 ## Teil 2: Exchange Online-Konfiguration
 
+!!! note "Zu den Screenshots"
+    Die Screenshots stammen aus einem Test-Tenant. Die Connector- und Regelnamen darin (`postfix relay server`) und die IP-Adresse `128.140.117.200` sind Beispiele: Verwenden Sie Ihre eigenen Namen und `<HIN Gateway_IP>`. Das Exchange Admin Center kann inzwischen leicht anders aussehen.
+
 ### Schritt A: Den ausgehenden Connector erstellen (Office 365 → HIN Gateway)
 
 Dieser Connector leitet ausgehende E-Mails von Exchange Online an den HIN-Gateway-Relay-Server weiter.
@@ -90,44 +93,58 @@ Dieser Connector leitet ausgehende E-Mails von Exchange Online an den HIN-Gatewa
 2. Klicken Sie auf **"+ Connector hinzufügen"**
 
 3. **Verbindung von**: Wählen Sie **"Office 365"**
-   - **Verbindung zu**: Wählen Sie **"E-Mail-Server Ihrer Organisation"**
-   - Klicken Sie auf **"Weiter"**
+    - **Verbindung zu**: Wählen Sie **"E-Mail-Server Ihrer Organisation"**
+    - Klicken Sie auf **"Weiter"**
+
+    ![Ausgehender Connector: Mailflow-Szenario](assets/new_connector_outgoing1.png)
 
 4. **Connectorname**: Geben Sie einen beschreibenden Namen ein, z.B.:
 
-   ```plain
-   Von Office 365 zum HIN-Gateway-Relay-Server
-   ```
+    ```plain
+    Von Office 365 zum HIN-Gateway-Relay-Server
+    ```
 
-   - Aktivieren Sie **"Interne Exchange-E-Mail-Header beibehalten"**
-   - Klicken Sie auf **"Weiter"**
+    - Aktivieren Sie **"Interne Exchange-E-Mail-Header beibehalten"**
+    - Klicken Sie auf **"Weiter"**
+
+    ![Ausgehender Connector: Name](assets/new_connector_outgoing2.png)
 
 5. **Verwendung des Connectors**: Wählen Sie **"Nur wenn ich eine Transportregel eingerichtet habe, die Nachrichten an diesen Connector weiterleitet"**
-   - Klicken Sie auf **"Weiter"**
+    - Klicken Sie auf **"Weiter"**
 
-!!! tip
-    Dies ist wichtig – der Connector leitet keine E-Mails von selbst weiter. Er wird nur verwendet, wenn er durch die in Schritt C erstellte Transportregel ausgelöst wird.
+    ![Ausgehender Connector: Verwendung des Connectors](assets/new_connector_outgoing3.png)
+
+    !!! tip
+        Dies ist wichtig – der Connector leitet keine E-Mails von selbst weiter. Er wird nur verwendet, wenn er durch die in Schritt C erstellte Transportregel ausgelöst wird.
 
 6. **Routing**: Wählen Sie **"E-Mails über diese Smart Hosts leiten"**
-   - Geben Sie die HIN-Gateway-Server-IP-Adresse ein: `<HIN Gateway_IP>`
-   - Klicken Sie auf **"+"** zum Hinzufügen und dann auf **"Weiter"**
+    - Geben Sie die HIN-Gateway-Server-IP-Adresse ein: `<HIN Gateway_IP>`
+    - Klicken Sie auf **"+"** zum Hinzufügen und dann auf **"Weiter"**
+
+    ![Ausgehender Connector: Routing](assets/new_connector_outgoing4.png)
 
 7. **Sicherheitseinschränkungen**: Wählen Sie **"Beliebiges digitales Zertifikat, einschließlich selbstsignierter Zertifikate"**
-   - Klicken Sie auf **"Weiter"**
+    - Klicken Sie auf **"Weiter"**
 
-!!! note
-    Der MTA von HIN Gateway (Stalwart) akzeptiert opportunistisches TLS bei eingehenden Verbindungen. Die Auswahl von "beliebigem digitalen Zertifikat" stellt die Konnektivität auch mit selbstsignierten Zertifikaten sicher.
+    ![Ausgehender Connector: Sicherheitseinschränkungen](assets/new_connector_outgoing5.png)
+
+    !!! note
+        Der MTA von HIN Gateway (Stalwart) akzeptiert opportunistisches TLS bei eingehenden Verbindungen. Die Auswahl von "beliebigem digitalen Zertifikat" stellt die Konnektivität auch mit selbstsignierten Zertifikaten sicher.
 
 8. **Überprüfungs-E-Mail**: Geben Sie eine gültige E-Mail-Adresse für Ihre Domain ein (z.B. `user@<YOUR_DOMAIN>`)
-   - Klicken Sie auf **"+"** und dann auf **"Überprüfen"**
-   - Warten Sie, bis die Überprüfung abgeschlossen ist, und klicken Sie dann auf **"Weiter"**
+    - Klicken Sie auf **"+"** und dann auf **"Überprüfen"**
+    - Warten Sie, bis die Überprüfung abgeschlossen ist, und klicken Sie dann auf **"Weiter"**
 
-!!! tip
-    Damit die Überprüfung erfolgreich ist, muss der HIN-Gateway-Server laufen und E-Mails auf Port 25 annehmen.
+    ![Ausgehender Connector: Überprüfungs-E-Mail](assets/new_connector_outgoing6.png)
+
+    !!! tip
+        Damit die Überprüfung erfolgreich ist, muss der HIN-Gateway-Server laufen und E-Mails auf Port 25 annehmen.
 
 9. Überprüfen Sie die Einstellungen und klicken Sie auf **"Connector erstellen"**
 
 10. Klicken Sie auf dem Bestätigungsbildschirm auf **"Fertig"**
+
+    ![Ausgehender Connector: erstellt](assets/new_connector_outgoing8.png)
 
 ### Schritt B: Den eingehenden Connector erstellen (HIN Gateway → Office 365)
 
@@ -136,28 +153,42 @@ Dieser Connector akzeptiert E-Mails vom HIN-Gateway-Relay-Server in Exchange Onl
 1. Klicken Sie auf der [Connectors-Seite](https://admin.exchange.microsoft.com/#/connectors) auf **"+ Connector hinzufügen"**
 
 2. **Verbindung von**: Wählen Sie **"E-Mail-Server Ihrer Organisation"**
-   - **Verbindung zu**: Zeigt **"Office 365"** an (automatisch)
-   - Klicken Sie auf **"Weiter"**
+    - **Verbindung zu**: Zeigt **"Office 365"** an (automatisch)
+    - Klicken Sie auf **"Weiter"**
+
+    ![Eingehender Connector: Mailflow-Szenario](assets/new_connector_incoming1.png)
 
 3. **Connectorname**: Geben Sie einen beschreibenden Namen ein, z.B.:
 
-   ```plain
-   E-Mails vom HIN-Gateway-Relay-Server empfangen
-   ```
+    ```plain
+    E-Mails vom HIN-Gateway-Relay-Server empfangen
+    ```
 
-   - Aktivieren Sie **"Interne Exchange-E-Mail-Header beibehalten"**
-   - Klicken Sie auf **"Weiter"**
+    - Aktivieren Sie **"Interne Exchange-E-Mail-Header beibehalten"**
+    - Klicken Sie auf **"Weiter"**
+
+    ![Eingehender Connector: Name](assets/new_connector_incoming2.png)
 
 4. **Authentifizierung gesendeter E-Mails**: Wählen Sie **"Durch Überprüfen, ob die IP-Adresse des sendenden Servers mit einer der folgenden IP-Adressen übereinstimmt, die ausschließlich Ihrer Organisation gehören"**
-   - Geben Sie die HIN-Gateway-Server-IP-Adresse ein: `<HIN Gateway_IP>`
-   - Klicken Sie auf **"+"** zum Hinzufügen und dann auf **"Weiter"**
+    - Geben Sie die HIN-Gateway-Server-IP-Adresse ein: `<HIN Gateway_IP>`
+    - Klicken Sie auf **"+"** zum Hinzufügen und dann auf **"Weiter"**
 
-!!! note
-    Dies teilt Exchange Online mit, dass E-Mails von dieser spezifischen IP-Adresse vertrauenswürdig sind, und umgeht zusätzliche Spam-/Authentifizierungsprüfungen für E-Mails, die bereits von HIN Gateway verarbeitet wurden.
+    ![Eingehender Connector: Authentifizierung gesendeter E-Mails](assets/new_connector_incoming3.png)
+
+    !!! note
+        Dies teilt Exchange Online mit, dass E-Mails von dieser spezifischen IP-Adresse vertrauenswürdig sind, und umgeht zusätzliche Spam-/Authentifizierungsprüfungen für E-Mails, die bereits von HIN Gateway verarbeitet wurden.
 
 5. Überprüfen Sie die Einstellungen und klicken Sie auf **"Connector erstellen"**
 
+    ![Eingehender Connector: Überprüfung](assets/new_connector_incoming4.png)
+
 6. Klicken Sie auf **"Fertig"**
+
+    ![Eingehender Connector: erstellt](assets/new_connector_incoming5.png)
+
+    Die Connectors-Seite zeigt nun beide Connectors:
+
+    ![Connector-Liste](assets/new_connector_incoming6.png)
 
 ### Connectors überprüfen
 
@@ -177,37 +208,57 @@ Die Transportregel leitet alle ausgehenden E-Mails über den HIN-Gateway-Ausgang
 
 2. Klicken Sie auf **"+ Regel hinzufügen"** → **"Neue Regel erstellen"**
 
+    ![Regeln: neue Regel erstellen](assets/new_transport_rule1.png)
+
 3. **Regelname**: Geben Sie einen beschreibenden Namen ein, z.B.:
 
-   ```plain
-   Alle E-Mails an HIN Gateway weiterleiten, außer E-Mails von diesem
-   ```
+    ```plain
+    Alle E-Mails an HIN Gateway weiterleiten, außer E-Mails von diesem
+    ```
 
 4. **Diese Regel anwenden, wenn**: Wählen Sie **"Der Empfänger..."** → **"ist extern/intern"** → **"Außerhalb der Organisation"**
-   - Klicken Sie auf **"Speichern"**
+    - Klicken Sie auf **"Speichern"**
 
-!!! note
-    Diese Bedingung stellt sicher, dass nur ausgehende E-Mails (an externe Empfänger) über HIN Gateway weitergeleitet werden.
+    ![Transportregel: Empfängerstandort](assets/new_transport_rule2.png)
+
+    !!! note
+        Diese Bedingung stellt sicher, dass nur ausgehende E-Mails (an externe Empfänger) über HIN Gateway weitergeleitet werden.
 
 5. **Folgendes tun**: Wählen Sie **"Die Nachricht umleiten an..."** → **"den folgenden Connector"** → wählen Sie den in Schritt A erstellten ausgehenden Connector (z.B. "Von Office 365 zum HIN-Gateway-Relay-Server")
-   - Klicken Sie auf **"Speichern"**
+    - Klicken Sie auf **"Speichern"**
+
+    ![Transportregel: Connector auswählen](assets/new_transport_rule3.png)
 
 6. **Außer wenn**: Klicken Sie auf **"+"**, um eine Ausnahme hinzuzufügen
-   - Wählen Sie **"Der Absender..."** → **"IP-Adresse in einem dieser Bereiche"**
-   - Geben Sie die HIN-Gateway-Server-IP-Adresse ein: `<HIN Gateway_IP>`
-   - Klicken Sie auf **"Hinzufügen"**, überprüfen Sie, ob die IP aufgeführt ist, und klicken Sie dann auf **"Speichern"**
+    - Wählen Sie **"Der Absender..."** → **"IP-Adresse in einem dieser Bereiche"**
+    - Geben Sie die HIN-Gateway-Server-IP-Adresse ein: `<HIN Gateway_IP>`
+    - Klicken Sie auf **"Hinzufügen"**, überprüfen Sie, ob die IP aufgeführt ist, und klicken Sie dann auf **"Speichern"**
 
-!!! warning
-    **Diese Ausnahme ist kritisch** – sie verhindert E-Mail-Schleifen. Ohne sie würden E-Mails von HIN Gateway, die bei Exchange Online ankommen, in einer Endlosschleife zurück an HIN Gateway weitergeleitet.
+    ![Transportregel: Ausnahme für Absender-IP](assets/new_transport_rule4.png)
+
+    !!! warning
+        **Diese Ausnahme ist kritisch** – sie verhindert E-Mail-Schleifen. Ohne sie würden E-Mails von HIN Gateway, die bei Exchange Online ankommen, in einer Endlosschleife zurück an HIN Gateway weitergeleitet.
 
 7. Überprüfen Sie die Regelzusammenfassung. Sie sollte Folgendes anzeigen:
-   - **Diese Regel anwenden, wenn**: Der Empfänger befindet sich Außerhalb der Organisation
-   - **Folgendes tun**: Die Nachricht an den Connector "Von Office 365 zum HIN-Gateway-Relay-Server" umleiten
-   - **Außer wenn**: Die Absender-IP-Adresse in einem dieser Bereiche liegt: `<HIN Gateway_IP>`
+    - **Diese Regel anwenden, wenn**: Der Empfänger befindet sich Außerhalb der Organisation
+    - **Folgendes tun**: Die Nachricht an den Connector "Von Office 365 zum HIN-Gateway-Relay-Server" umleiten
+    - **Außer wenn**: Die Absender-IP-Adresse in einem dieser Bereiche liegt: `<HIN Gateway_IP>`
+
+    ![Transportregel: Bedingungen](assets/new_transport_rule5.png)
 
 8. Klicken Sie auf **"Weiter"**, dann erneut auf **"Weiter"**, dann auf **"Fertig"** und dann auf **"Fertig"**
 
+    ![Transportregel: Einstellungen](assets/new_transport_rule6.png)
+
+    ![Transportregel: Überprüfen und fertigstellen](assets/new_transport_rule7.png)
+
+    ![Transportregel: erstellt](assets/new_transport_rule8.png)
+
+    ![Regelliste: neue Regel deaktiviert](assets/new_transport_rule9.png)
+
 9. **Regel aktivieren**: Die Regel wird im deaktivierten Zustand erstellt. Klicken Sie auf die Regel in der Liste und schalten Sie **"Regel aktivieren oder deaktivieren"** auf **"Aktiviert"** um.
+
+    ![Transportregel: aktiviert](assets/new_transport_rule10.png)
 
 !!! tip
     Vergessen Sie nicht, die Regel zu aktivieren – sie funktioniert nicht, bis sie aktiviert ist.
@@ -221,39 +272,39 @@ Nachdem HIN Gateway eine ausgehende Nachricht verarbeitet (signiert oder verschl
 1. Klicken Sie auf der [Connectors-Seite](https://admin.exchange.microsoft.com/#/connectors) auf **"+ Connector hinzufügen"**
 
 2. **Verbindung von**: Wählen Sie **"Office 365"**
-   - **Verbindung zu**: Wählen Sie **"Partnerorganisation"**
-   - Klicken Sie auf **"Weiter"**
+    - **Verbindung zu**: Wählen Sie **"Partnerorganisation"**
+    - Klicken Sie auf **"Weiter"**
 
 3. **Connectorname**: Geben Sie einen beschreibenden Namen ein, z.B.:
 
-   ```plain
-   Send to MX
-   ```
+    ```plain
+    Send to MX
+    ```
 
-   - Stellen Sie sicher, dass der Connector eingeschaltet ist
-   - Klicken Sie auf **"Weiter"**
+    - Stellen Sie sicher, dass der Connector eingeschaltet ist
+    - Klicken Sie auf **"Weiter"**
 
-!!! note
-    Der Name des Connectors kann frei gewählt werden. Wenn Sie einen anderen Namen verwenden, wählen Sie diesen Namen in der unten beschriebenen Regel `outgoing_to_mx` aus.
+    !!! note
+        Der Name des Connectors kann frei gewählt werden. Wenn Sie einen anderen Namen verwenden, wählen Sie diesen Namen in der unten beschriebenen Regel `outgoing_to_mx` aus.
 
 4. **Verwendung des Connectors**: Wählen Sie **"Nur wenn ich eine Transportregel eingerichtet habe, die Nachrichten an diesen Connector weiterleitet"**
-   - Klicken Sie auf **"Weiter"**
+    - Klicken Sie auf **"Weiter"**
 
-!!! tip
-    Wie der ausgehende Connector aus Schritt A leitet auch dieser Connector keine E-Mails von selbst weiter. Er wird nur verwendet, wenn die unten beschriebene Regel `outgoing_to_mx` eine Nachricht an ihn umleitet.
+    !!! tip
+        Wie der ausgehende Connector aus Schritt A leitet auch dieser Connector keine E-Mails von selbst weiter. Er wird nur verwendet, wenn die unten beschriebene Regel `outgoing_to_mx` eine Nachricht an ihn umleitet.
 
 5. **Routing**: Wählen Sie **"Den dieser Partnerdomäne zugeordneten MX-Eintrag verwenden"**
-   - Klicken Sie auf **"Weiter"**
+    - Klicken Sie auf **"Weiter"**
 
 6. **Sicherheitseinschränkungen**: Lassen Sie **"Immer Transport Layer Security (TLS) zum Sichern der Verbindung verwenden"** deaktiviert, damit keine Sicherheitseinschränkungen gelten
-   - Klicken Sie auf **"Weiter"**
+    - Klicken Sie auf **"Weiter"**
 
-!!! note
-    Dieser Connector stellt E-Mails an beliebige externe Empfänger zu. Würde hier TLS oder ein bestimmtes Zertifikat verlangt, könnten E-Mails an Empfängerserver, die diese Anforderungen nicht erfüllen, nicht zugestellt werden.
+    !!! note
+        Dieser Connector stellt E-Mails an beliebige externe Empfänger zu. Würde hier TLS oder ein bestimmtes Zertifikat verlangt, könnten E-Mails an Empfängerserver, die diese Anforderungen nicht erfüllen, nicht zugestellt werden.
 
 7. **Überprüfungs-E-Mail**: Geben Sie eine externe E-Mail-Adresse ein (außerhalb Ihrer Organisation)
-   - Klicken Sie auf **"+"** und dann auf **"Überprüfen"**
-   - Warten Sie, bis die Überprüfung abgeschlossen ist, und klicken Sie dann auf **"Weiter"**
+    - Klicken Sie auf **"+"** und dann auf **"Überprüfen"**
+    - Warten Sie, bis die Überprüfung abgeschlossen ist, und klicken Sie dann auf **"Weiter"**
 
 8. Überprüfen Sie die Einstellungen und klicken Sie auf **"Connector erstellen"**
 
@@ -278,38 +329,38 @@ Diese Regel leitet ausgehende Nachrichten, die von HIN Gateway zurückkommen, an
 
 3. **Regelname**: Geben Sie Folgendes ein:
 
-   ```plain
-   outgoing_to_mx
-   ```
+    ```plain
+    outgoing_to_mx
+    ```
 
 4. **Diese Regel anwenden, wenn**: Wählen Sie **"Die Nachrichtenheader..."** → **"stimmen mit diesen Textmustern überein"**
-   - Headername: `outgoing`
-   - Textmuster: `outgoing_<YOUR_DOMAIN>` (z.B. `outgoing_example.com`)
-   - Klicken Sie auf **"Speichern"**
+    - Headername: `outgoing`
+    - Textmuster: `outgoing_<YOUR_DOMAIN>` (z.B. `outgoing_example.com`)
+    - Klicken Sie auf **"Speichern"**
 
-!!! note
-    Der Header `outgoing` muss bereits in der Nachricht vorhanden sein, wenn sie von HIN Gateway zurückkommt. In der HIN-Referenzkonfiguration wird er durch eine separate Regel (`set_header`) gesetzt: Sie greift, wenn sich der Absender innerhalb der Organisation befindet, und setzt den Nachrichtenheader `outgoing` auf den Wert `outgoing_<YOUR_DOMAIN>`. Ohne diesen Header greift die Regel `outgoing_to_mx` nie.
+    !!! note
+        Der Header `outgoing` muss bereits in der Nachricht vorhanden sein, wenn sie von HIN Gateway zurückkommt. In der HIN-Referenzkonfiguration wird er durch eine separate Regel (`set_header`) gesetzt: Sie greift, wenn sich der Absender innerhalb der Organisation befindet, und setzt den Nachrichtenheader `outgoing` auf den Wert `outgoing_<YOUR_DOMAIN>`. Ohne diesen Header greift die Regel `outgoing_to_mx` nie.
 
 5. **Folgendes tun**: Wählen Sie **"Die Nachricht umleiten an"** → **"den folgenden Connector"** → wählen Sie **"Send to MX"**
-   - Klicken Sie auf **"Speichern"**
+    - Klicken Sie auf **"Speichern"**
 
 6. **Außer wenn**: Leer lassen
 
 7. Klicken Sie auf **"Weiter"**, um die Regeleinstellungen zu öffnen:
-   - **Regelmodus**: **"Erzwingen"**
-   - **Schweregrad**: **"Nicht angegeben"**
-   - Lassen Sie **"Diese Regel aktivieren am"** und **"Diese Regel deaktivieren am"** deaktiviert
-   - Aktivieren Sie **"Verarbeitung weiterer Regeln beenden"**
-   - Lassen Sie **"Nachricht zurückstellen, wenn die Regelverarbeitung nicht abgeschlossen wird"** deaktiviert
-   - **Absenderadresse in Nachricht abgleichen**: **"Header"**
+    - **Regelmodus**: **"Erzwingen"**
+    - **Schweregrad**: **"Nicht angegeben"**
+    - Lassen Sie **"Diese Regel aktivieren am"** und **"Diese Regel deaktivieren am"** deaktiviert
+    - Aktivieren Sie **"Verarbeitung weiterer Regeln beenden"**
+    - Lassen Sie **"Nachricht zurückstellen, wenn die Regelverarbeitung nicht abgeschlossen wird"** deaktiviert
+    - **Absenderadresse in Nachricht abgleichen**: **"Header"**
 
 8. Klicken Sie auf **"Weiter"**, dann auf **"Fertig stellen"** und dann auf **"Fertig"**
 
 9. **Priorität festlegen**: Klicken Sie auf die Regel in der Liste, klicken Sie auf **"Regeleinstellungen bearbeiten"** und setzen Sie die **Priorität** höher (niedrigere Zahl) als die der Transportregel aus Schritt C, z.B. `1`
-   - Klicken Sie auf **"Speichern"**
+    - Klicken Sie auf **"Speichern"**
 
-!!! warning
-    **Die Priorität und "Verarbeitung weiterer Regeln beenden" sind kritisch.** Die Regel muss vor der Regel aus Schritt C ausgewertet werden und die weitere Verarbeitung beenden. Andernfalls kann eine Nachricht, die von HIN Gateway zurückkommt, erneut an HIN Gateway umgeleitet werden, statt an den Empfänger zugestellt zu werden.
+    !!! warning
+        **Die Priorität und "Verarbeitung weiterer Regeln beenden" sind kritisch.** Die Regel muss vor der Regel aus Schritt C ausgewertet werden und die weitere Verarbeitung beenden. Andernfalls kann eine Nachricht, die von HIN Gateway zurückkommt, erneut an HIN Gateway umgeleitet werden, statt an den Empfänger zugestellt zu werden.
 
 10. Überprüfen Sie die Regeldetails. Sie sollten Folgendes anzeigen:
     - **Regelname**: outgoing_to_mx

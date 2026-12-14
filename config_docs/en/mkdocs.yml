@@ -72,6 +72,7 @@ plugins:
       redirect_maps:
         "vm/VM-images-list.md": "vm/VM-Catalog.md"
         "Testing.md": "index.md"
+        "Mail-relay-setup.md": "Exchange-integration.md"
 #        'old/file.md': 'new/file.md'
 #        'some_file.md': 'http://external.url.com/foobar'
   - print-site
@@ -178,7 +179,6 @@ nav:
       - Applications overview: Applications.md
       - Monitoring and Logs: Monitoring.md
       - Exchange Integration: Exchange-integration.md
-      - Mail relay setup: Mail-relay-setup.md
       - DNS Setup: DNS-setup.md
       - Email authentication (DKIM ARC SPF DMARC): Email-authentication-DKIM-ARC-SPF-DMARC.md
       - Update and Roll-back HIN Gateway: update-hin-gateway.md
