@@ -1,6 +1,30 @@
 #!/bin/bash
 
 VAULT_KV_ADDR="http://127.0.0.1:8200"
+VAULT_KV_MOUNTS=(secret-smimekeys-client secret-irisagent secret-mtaconf secret-mailauth secret-idagent secret-policy secret-mxengine)
+declare -gA VAULT_KV_COUNTS=()
+
+vault_kv_mount_label() {
+  case "$1" in
+    secret-smimekeys-client) echo "S/MIME keys" ;;
+    secret-irisagent) echo "WireGuard key" ;;
+    secret-mtaconf) echo "TLS keys and SMTP passwords" ;;
+    secret-mailauth) echo "DKIM/ARC keys" ;;
+    secret-idagent) echo "idagent (KERI)" ;;
+    *) echo "${1#secret-}" ;;
+  esac
+}
+
+vault_kv_print_counts() {
+  local mount
+  for mount in "${VAULT_KV_MOUNTS[@]}"; do
+    printf '      %s: %s\n' "$(vault_kv_mount_label "$mount")" "${VAULT_KV_COUNTS[$mount]:-0}"
+  done
+  for mount in "${!VAULT_KV_COUNTS[@]}"; do
+    [[ " ${VAULT_KV_MOUNTS[*]} " == *" $mount "* ]] && continue
+    printf '      %s: %s\n' "$(vault_kv_mount_label "$mount")" "${VAULT_KV_COUNTS[$mount]}"
+  done
+}
 
 vault_kv_backup_path() {
   local mount=$1 prefix=$2 dest=$3 keys key data out
@@ -54,6 +78,7 @@ vault_kv_backup_path() {
       echo "$data" > "$out"
       echo "    ✓ $prefix$key"
       ((VAULT_SECRETS_COUNT++)) || true
+      VAULT_KV_COUNTS[$mount]=$(( ${VAULT_KV_COUNTS[$mount]:-0} + 1 ))
     elif [ -s "$VAULT_ERR" ]; then
       echo "    ✗ ERROR: could not read $mount/$prefix$key"
       VAULT_BACKUP_INCOMPLETE=true
@@ -77,6 +102,7 @@ vault_kv_restore_mount_dir() {
       vault kv put -address="$VAULT_KV_ADDR" "$mount_name/$key" - > /dev/null 2>&1; then
       echo "      ✓ $key"
       ((RESTORED_SECRETS++)) || true
+      VAULT_KV_COUNTS[$mount_name]=$(( ${VAULT_KV_COUNTS[$mount_name]:-0} + 1 ))
     else
       echo "      ✗ Failed to restore $key"
       ((VAULT_RESTORE_FAILED++)) || true

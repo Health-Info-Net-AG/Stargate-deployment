@@ -66,7 +66,7 @@ usage() {
   echo "  4. Install Docker if needed"
   echo "  5. Start infrastructure services (PostgreSQL, Vault, MinIO)"
   echo "  6. Restore the database"
-  echo "  7. Restore Vault keys and unseal"
+  echo "  7. Initialize a new Vault and import the Vault secrets"
   echo "  8. Start application services (via the 'stargate' systemd unit)"
   echo ""
   echo "WARNING: this REPLACES all data on this machine (Vault, PostgreSQL and"
@@ -320,7 +320,7 @@ if [ "$CONFIG_ONLY" -eq 1 ]; then
 fi
 
 # ==============================================================================
-# 5. Restore Secrets (Vault keys, CSR, certificates)
+# 5. Restore Secrets (CSR, certificates)
 # ==============================================================================
 echo "============================================"
 echo "  5. Restoring Secrets"
@@ -329,13 +329,8 @@ echo ""
 
 mkdir -p "$SECRETS_DIR"
 
-# Restore vault keys
 if [ -f "$BACKUP_CONTENT/secrets/vault-keys.json" ]; then
-  cp "$BACKUP_CONTENT/secrets/vault-keys.json" "$SECRETS_DIR/"
-  echo "  ✓ vault-keys.json restored"
-else
-  echo "  ✗ WARNING: vault-keys.json not in backup"
-  echo "    Vault will need to be reinitialized!"
+  echo "  - vault-keys.json from the archive is not used: step 9 initializes a new Vault"
 fi
 
 # Restore CSR
@@ -617,22 +612,22 @@ fi
 echo ""
 
 # ==============================================================================
-# 9. Handle Vault (initialize fresh or unseal existing, then restore secrets)
+# 9. Handle Vault (initialize a new Vault, then restore secrets)
 # ==============================================================================
 echo "============================================"
 echo "  9. Setting up Vault"
 echo "============================================"
 echo ""
 
-# vault-init is idempotent: it initializes a fresh Vault, or unseals an existing
-# one using the restored vault-keys.json. Running it unconditionally keeps all
+# Vault storage was reset above, so vault-init initializes a new Vault and writes
+# new keys to vault-keys.json. Running it unconditionally keeps all
 # init/unseal logic in one place (init-vault.sh, reached over the docker network
 # -- Vault's 8200 port is not published to the host) and ensures the token sync
 # and secret restore below run on every path, not only on a fresh install.
 #
 # Detached + `docker wait` captures the init container's exit code; compose's
 # `depends_on: vault (service_healthy)` makes vault-init wait for Vault first.
-echo "Initializing / unsealing Vault via vault-init..."
+echo "Initializing a new Vault via vault-init..."
 VAULT_ALLOW_REINIT=true compose up -d vault-init
 
 VAULT_INIT_EXIT=$(docker wait stargate-vault-init 2>/dev/null) || VAULT_INIT_EXIT=1
@@ -665,11 +660,17 @@ fi
 
 VAULT_RESTORE_INCOMPLETE=false
 VAULT_IN_ARCHIVE=false
+ARCHIVE_VAULT_COMPLETE=$(jq -r '.contents.vault_secrets_complete' "$BACKUP_CONTENT/manifest.json" 2>/dev/null || true)
 
 # -----------------------------------------------------------------
 # Restore Vault KV secrets from backup (runs on every path)
 # -----------------------------------------------------------------
-if [ -d "$BACKUP_CONTENT/vault" ]; then
+if [ "$ARCHIVE_VAULT_COMPLETE" = false ]; then
+  echo ""
+  echo "  ✗ ERROR: the backup could not read all Vault secrets, so this archive lacks some of them"
+  VAULT_RESTORE_INCOMPLETE=true
+fi
+if [ -n "$(find "$BACKUP_CONTENT/vault" -type f -name '*.json' -print -quit 2>/dev/null)" ]; then
   echo ""
   echo "  Restoring Vault secrets from backup..."
   VAULT_IN_ARCHIVE=true
@@ -694,7 +695,7 @@ if [ -d "$BACKUP_CONTENT/vault" ]; then
   echo "  $([ "$VAULT_RESTORE_INCOMPLETE" = true ] && echo "✗" || echo "✓") $RESTORED_SECRETS Vault secret(s) restored"
 else
   echo ""
-  echo "  ⚠ No Vault secrets in backup (older backup format)"
+  echo "  ⚠ No Vault secrets in this archive"
   echo "    S/MIME keys and other secrets will need to be regenerated"
 fi
 echo ""
@@ -806,13 +807,18 @@ echo "  What was restored:"
 echo "  ------------------"
 echo "  ✓ Customer configuration"
 echo "  ✓ Database (all tables and data)"
-echo "  ✓ Vault keys"
+echo "  ✓ Vault initialized fresh (new unseal keys and service tokens)"
 if [ "$VAULT_IN_ARCHIVE" = true ]; then
   if [ "$VAULT_RESTORE_INCOMPLETE" = true ]; then
     echo "  ✗ Vault secrets: INCOMPLETE, $RESTORED_SECRETS restored"
   else
-    echo "  ✓ Vault secrets: $RESTORED_SECRETS (S/MIME keys, DKIM/ARC and TLS keys, WG key, ...)"
+    echo "  ✓ Vault secrets: $RESTORED_SECRETS restored"
   fi
+  vault_kv_print_counts
+elif [ "$ARCHIVE_VAULT_COMPLETE" = false ]; then
+  echo "  ✗ Vault secrets: none in this archive (the backup could not read Vault)"
+else
+  echo "  ✗ Vault secrets: none in this archive"
 fi
 if [ $CERT_COUNT -gt 0 ]; then
   echo "  ✓ S/MIME certificates ($CERT_COUNT files)"

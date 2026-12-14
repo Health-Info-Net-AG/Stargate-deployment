@@ -52,6 +52,8 @@ for f in secret-mtaconf/flat-key secret-mtaconf/stalwart/tls-key/2f0c9a1e \
          secret-mailauth/dkim/example.com/sel1 secret-mailauth/arc/example.com/sel1; do
   [ -s "$work/vault/$f.json" ] || fail "missing from backup: $f.json"
 done
+[ "${VAULT_KV_COUNTS[secret-mtaconf]:-0}" -eq 2 ] || fail "per-mount backup counts: $(declare -p VAULT_KV_COUNTS)"
+[ "${VAULT_KV_COUNTS[secret-mailauth]:-0}" -eq 2 ] || fail "per-mount backup counts: $(declare -p VAULT_KV_COUNTS)"
 
 for m in $MOUNTS; do
   vx secrets disable "$m" > /dev/null
@@ -60,11 +62,17 @@ done
 vx kv get secret-mtaconf/stalwart/tls-key/2f0c9a1e > /dev/null 2>&1 && fail "mount was not emptied before restore"
 
 RESTORED_SECRETS=0
+VAULT_KV_COUNTS=()
 for d in "$work/vault"/*/; do
   vault_kv_restore_mount_dir "$d" >> "$work/restore.log"
 done
 
 [ "$RESTORED_SECRETS" -eq 4 ] || fail "expected 4 secrets restored, got $RESTORED_SECRETS: $(cat "$work/restore.log")"
+counts=$(vault_kv_print_counts)
+for line in "      TLS keys and SMTP passwords: 2" "      DKIM/ARC keys: 2" "      S/MIME keys: 0" "      WireGuard key: 0"; do
+  grep -qxF -- "$line" <<< "$counts" || fail "restore counts lack '$line': $counts"
+done
+[ "$(wc -l <<< "$counts")" -eq 7 ] || fail "expected one count line per known mount: $counts"
 [ "$(vx kv get -field=value secret-mtaconf/flat-key)" = flat ] || fail "flat secret not restored"
 [ "$(vx kv get -field=pem secret-mtaconf/stalwart/tls-key/2f0c9a1e)" = tls-pem ] || fail "nested TLS key not restored"
 [ "$(vx kv get -field=private_key secret-mailauth/dkim/example.com/sel1)" = dkim-key ] || fail "nested DKIM key not restored"
@@ -73,8 +81,13 @@ done
 vx secrets disable secret-mailauth > /dev/null
 RESTORED_SECRETS=0
 VAULT_RESTORE_FAILED=0
+VAULT_KV_COUNTS=()
 vault_kv_restore_mount_dir "$work/vault/secret-mailauth/" >> "$work/restore.log"
 [ "$VAULT_RESTORE_FAILED" -eq 2 ] || fail "expected 2 failed imports into a missing mount, got $VAULT_RESTORE_FAILED"
 [ "$RESTORED_SECRETS" -eq 0 ] || fail "imports into a missing mount counted as restored"
+[ -z "${VAULT_KV_COUNTS[secret-mailauth]:-}" ] || fail "failed imports counted per mount"
+
+VAULT_KV_COUNTS=([secret-legacy]=3)
+grep -qxF "      legacy: 3" <<< "$(vault_kv_print_counts)" || fail "a mount outside the known list is not shown"
 
 echo "PASS"
