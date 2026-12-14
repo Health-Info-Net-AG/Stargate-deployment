@@ -81,6 +81,9 @@ Come minimo, prima di procedere con la configurazione Exchange di seguito, è ne
 
 ## Parte 2: Configurazione Exchange Online
 
+!!! note "Informazioni sugli screenshot"
+    Gli screenshot provengono da un tenant di test. I nomi di connettori e regole che mostrano (`postfix relay server`) e l'indirizzo IP `128.140.117.200` sono esempi: usare i propri nomi e `<HIN Gateway_IP>`. Il centro di amministrazione di Exchange potrebbe nel frattempo apparire leggermente diverso.
+
 ### Passo A: Creare il connettore in uscita (Office 365 → HIN Gateway)
 
 Questo connettore instrada la posta in uscita da Exchange Online al server relay HIN Gateway.
@@ -90,44 +93,58 @@ Questo connettore instrada la posta in uscita da Exchange Online al server relay
 2. Fare clic su **"+ Aggiungi un connettore"**
 
 3. **Connessione da**: Selezionare **"Office 365"**
-   - **Connessione a**: Selezionare **"Server di posta della tua organizzazione"**
-   - Fare clic su **"Avanti"**
+    - **Connessione a**: Selezionare **"Server di posta della tua organizzazione"**
+    - Fare clic su **"Avanti"**
+
+    ![Connettore in uscita: scenario del flusso di posta](assets/new_connector_outgoing1.png)
 
 4. **Nome connettore**: Inserire un nome descrittivo, es.:
 
-   ```plain
-   From Office 365 to HIN Gateway relay server
-   ```
+    ```plain
+    From Office 365 to HIN Gateway relay server
+    ```
 
-   - Selezionare **"Mantieni intestazioni email interne di Exchange"**
-   - Fare clic su **"Avanti"**
+    - Selezionare **"Mantieni intestazioni email interne di Exchange"**
+    - Fare clic su **"Avanti"**
+
+    ![Connettore in uscita: nome](assets/new_connector_outgoing2.png)
 
 5. **Utilizzo del connettore**: Selezionare **"Solo quando ho una regola di trasporto che reindirizza i messaggi a questo connettore"**
-   - Fare clic su **"Avanti"**
+    - Fare clic su **"Avanti"**
 
-!!! tip
-    Questo è importante - il connettore non instraderà alcuna posta da solo. Verrà utilizzato solo quando attivato dalla regola di trasporto creata al Passo C.
+    ![Connettore in uscita: utilizzo del connettore](assets/new_connector_outgoing3.png)
+
+    !!! tip
+        Questo è importante - il connettore non instraderà alcuna posta da solo. Verrà utilizzato solo quando attivato dalla regola di trasporto creata al Passo C.
 
 6. **Routing**: Selezionare **"Instrada le email attraverso questi smart host"**
-   - Inserire l'indirizzo IP del server HIN Gateway: `<HIN Gateway_IP>`
-   - Fare clic su **"+"** per aggiungerlo, quindi su **"Avanti"**
+    - Inserire l'indirizzo IP del server HIN Gateway: `<HIN Gateway_IP>`
+    - Fare clic su **"+"** per aggiungerlo, quindi su **"Avanti"**
+
+    ![Connettore in uscita: routing](assets/new_connector_outgoing4.png)
 
 7. **Restrizioni di sicurezza**: Selezionare **"Qualsiasi certificato digitale, inclusi i certificati auto-firmati"**
-   - Fare clic su **"Avanti"**
+    - Fare clic su **"Avanti"**
 
-!!! note
-    Il MTA di HIN Gateway (Stalwart) accetta TLS opportunistico sulle connessioni in entrata. Selezionare "qualsiasi certificato digitale" garantisce la connettività anche con certificati auto-firmati.
+    ![Connettore in uscita: restrizioni di sicurezza](assets/new_connector_outgoing5.png)
+
+    !!! note
+        Il MTA di HIN Gateway (Stalwart) accetta TLS opportunistico sulle connessioni in entrata. Selezionare "qualsiasi certificato digitale" garantisce la connettività anche con certificati auto-firmati.
 
 8. **Email di validazione**: Inserire un indirizzo email valido per il dominio (es. `user@<YOUR_DOMAIN>`)
-   - Fare clic su **"+"**, quindi su **"Convalida"**
-   - Attendere il completamento della validazione, quindi fare clic su **"Avanti"**
+    - Fare clic su **"+"**, quindi su **"Convalida"**
+    - Attendere il completamento della validazione, quindi fare clic su **"Avanti"**
 
-!!! tip
-    Affinché la validazione riesca, il server HIN Gateway deve essere in esecuzione e accettare posta sulla porta 25.
+    ![Connettore in uscita: email di validazione](assets/new_connector_outgoing6.png)
+
+    !!! tip
+        Affinché la validazione riesca, il server HIN Gateway deve essere in esecuzione e accettare posta sulla porta 25.
 
 9. Rivedere le impostazioni e fare clic su **"Crea connettore"**
 
 10. Nella schermata di conferma, fare clic su **"Fine"**
+
+    ![Connettore in uscita: creato](assets/new_connector_outgoing8.png)
 
 ### Passo B: Creare il connettore in entrata (HIN Gateway → Office 365)
 
@@ -136,28 +153,42 @@ Questo connettore accetta la posta dal server relay HIN Gateway in Exchange Onli
 1. Dalla [pagina Connettori](https://admin.exchange.microsoft.com/#/connectors), fare clic su **"+ Aggiungi un connettore"**
 
 2. **Connessione da**: Selezionare **"Server di posta della tua organizzazione"**
-   - **Connessione a**: Mostra **"Office 365"** (automatico)
-   - Fare clic su **"Avanti"**
+    - **Connessione a**: Mostra **"Office 365"** (automatico)
+    - Fare clic su **"Avanti"**
+
+    ![Connettore in entrata: scenario del flusso di posta](assets/new_connector_incoming1.png)
 
 3. **Nome connettore**: Inserire un nome descrittivo, es.:
 
-   ```plain
-   Receive mail from HIN Gateway relay server
-   ```
+    ```plain
+    Receive mail from HIN Gateway relay server
+    ```
 
-   - Selezionare **"Mantieni intestazioni email interne di Exchange"**
-   - Fare clic su **"Avanti"**
+    - Selezionare **"Mantieni intestazioni email interne di Exchange"**
+    - Fare clic su **"Avanti"**
+
+    ![Connettore in entrata: nome](assets/new_connector_incoming2.png)
 
 4. **Autenticazione dell'email inviata**: Selezionare **"Verificando che l'indirizzo IP del server di invio corrisponda a uno dei seguenti indirizzi IP che appartengono esclusivamente alla tua organizzazione"**
-   - Inserire l'indirizzo IP del server HIN Gateway: `<HIN Gateway_IP>`
-   - Fare clic su **"+"** per aggiungerlo, quindi su **"Avanti"**
+    - Inserire l'indirizzo IP del server HIN Gateway: `<HIN Gateway_IP>`
+    - Fare clic su **"+"** per aggiungerlo, quindi su **"Avanti"**
 
-!!! note
-    Questo dice a Exchange Online di fidarsi della posta da questo specifico indirizzo IP, bypassando ulteriori controlli di spam/autenticazione per la posta già elaborata da HIN Gateway.
+    ![Connettore in entrata: autenticazione dell'email inviata](assets/new_connector_incoming3.png)
+
+    !!! note
+        Questo dice a Exchange Online di fidarsi della posta da questo specifico indirizzo IP, bypassando ulteriori controlli di spam/autenticazione per la posta già elaborata da HIN Gateway.
 
 5. Rivedere le impostazioni e fare clic su **"Crea connettore"**
 
+    ![Connettore in entrata: revisione](assets/new_connector_incoming4.png)
+
 6. Fare clic su **"Fine"**
+
+    ![Connettore in entrata: creato](assets/new_connector_incoming5.png)
+
+    La pagina Connettori ora mostra entrambi i connettori:
+
+    ![Elenco dei connettori](assets/new_connector_incoming6.png)
 
 ### Verificare i connettori
 
@@ -177,37 +208,57 @@ La regola di trasporto reindirizza tutta la posta in uscita attraverso il connet
 
 2. Fare clic su **"+ Aggiungi una regola"** → **"Crea una nuova regola"**
 
+    ![Regole: creare una nuova regola](assets/new_transport_rule1.png)
+
 3. **Nome regola**: Inserire un nome descrittivo, es.:
 
-   ```plain
-   Relay all mail to HIN Gateway except mail coming from it
-   ```
+    ```plain
+    Relay all mail to HIN Gateway except mail coming from it
+    ```
 
 4. **Applica questa regola se**: Selezionare **"Il destinatario..."** → **"è esterno/interno"** → **"Fuori dall'organizzazione"**
-   - Fare clic su **"Salva"**
+    - Fare clic su **"Salva"**
 
-!!! note
-    Questa condizione garantisce che solo la posta in uscita (verso destinatari esterni) venga reindirizzata attraverso HIN Gateway.
+    ![Regola di trasporto: posizione del destinatario](assets/new_transport_rule2.png)
+
+    !!! note
+        Questa condizione garantisce che solo la posta in uscita (verso destinatari esterni) venga reindirizzata attraverso HIN Gateway.
 
 5. **Fai quanto segue**: Selezionare **"Reindirizza il messaggio a..."** → **"il seguente connettore"** → selezionare il connettore in uscita creato al Passo A (es. "From Office 365 to HIN Gateway relay server")
-   - Fare clic su **"Salva"**
+    - Fare clic su **"Salva"**
+
+    ![Regola di trasporto: selezione del connettore](assets/new_transport_rule3.png)
 
 6. **Eccetto se**: Fare clic su **"+"** per aggiungere un'eccezione
-   - Selezionare **"Il mittente..."** → **"L'indirizzo IP si trova in uno di questi intervalli"**
-   - Inserire l'indirizzo IP del server HIN Gateway: `<HIN Gateway_IP>`
-   - Fare clic su **"Aggiungi"**, verificare che l'IP sia elencato, quindi fare clic su **"Salva"**
+    - Selezionare **"Il mittente..."** → **"L'indirizzo IP si trova in uno di questi intervalli"**
+    - Inserire l'indirizzo IP del server HIN Gateway: `<HIN Gateway_IP>`
+    - Fare clic su **"Aggiungi"**, verificare che l'IP sia elencato, quindi fare clic su **"Salva"**
 
-!!! warning
-    **Questa eccezione è critica** - previene i loop di posta. Senza di essa, la posta da HIN Gateway che arriva a Exchange Online verrebbe reindirizzata a HIN Gateway in un loop infinito.
+    ![Regola di trasporto: eccezione per l'IP del mittente](assets/new_transport_rule4.png)
+
+    !!! warning
+        **Questa eccezione è critica** - previene i loop di posta. Senza di essa, la posta da HIN Gateway che arriva a Exchange Online verrebbe reindirizzata a HIN Gateway in un loop infinito.
 
 7. Rivedere il riepilogo della regola. Dovrebbe mostrare:
-   - **Applica questa regola se**: Il destinatario si trova Fuori dall'organizzazione
-   - **Fai quanto segue**: Reindirizza il messaggio al connettore "From Office 365 to HIN Gateway relay server"
-   - **Eccetto se**: L'indirizzo IP del mittente si trova in uno di questi intervalli: `<HIN Gateway_IP>`
+    - **Applica questa regola se**: Il destinatario si trova Fuori dall'organizzazione
+    - **Fai quanto segue**: Reindirizza il messaggio al connettore "From Office 365 to HIN Gateway relay server"
+    - **Eccetto se**: L'indirizzo IP del mittente si trova in uno di questi intervalli: `<HIN Gateway_IP>`
+
+    ![Regola di trasporto: condizioni](assets/new_transport_rule5.png)
 
 8. Fare clic su **"Avanti"**, poi **"Avanti"** di nuovo, poi **"Fine"**, poi **"Fine"**
 
+    ![Regola di trasporto: impostazioni](assets/new_transport_rule6.png)
+
+    ![Regola di trasporto: rivedi e completa](assets/new_transport_rule7.png)
+
+    ![Regola di trasporto: creata](assets/new_transport_rule8.png)
+
+    ![Elenco delle regole: nuova regola disabilitata](assets/new_transport_rule9.png)
+
 9. **Abilitare la regola**: La regola viene creata in stato disabilitato. Fare clic sulla regola nell'elenco e impostare **"Abilita o disabilita regola"** su **"Abilitato"**
+
+    ![Regola di trasporto: abilitata](assets/new_transport_rule10.png)
 
 !!! tip
     Non dimenticare di abilitare la regola - non funzionerà finché non sarà abilitata.
@@ -221,39 +272,39 @@ Dopo che HIN Gateway ha elaborato (firmato o crittografato) un messaggio in usci
 1. Dalla [pagina Connettori](https://admin.exchange.microsoft.com/#/connectors), fare clic su **"+ Aggiungi un connettore"**
 
 2. **Connessione da**: Selezionare **"Office 365"**
-   - **Connessione a**: Selezionare **"Organizzazione partner"**
-   - Fare clic su **"Avanti"**
+    - **Connessione a**: Selezionare **"Organizzazione partner"**
+    - Fare clic su **"Avanti"**
 
 3. **Nome connettore**: Inserire un nome descrittivo, es.:
 
-   ```plain
-   Send to MX
-   ```
+    ```plain
+    Send to MX
+    ```
 
-   - Verificare che il connettore sia attivato
-   - Fare clic su **"Avanti"**
+    - Verificare che il connettore sia attivato
+    - Fare clic su **"Avanti"**
 
-!!! note
-    Il nome del connettore può essere scelto liberamente. Se si usa un nome diverso, selezionare quel nome nella regola `outgoing_to_mx` descritta più avanti.
+    !!! note
+        Il nome del connettore può essere scelto liberamente. Se si usa un nome diverso, selezionare quel nome nella regola `outgoing_to_mx` descritta più avanti.
 
 4. **Utilizzo del connettore**: Selezionare **"Solo quando ho una regola di trasporto che reindirizza i messaggi a questo connettore"**
-   - Fare clic su **"Avanti"**
+    - Fare clic su **"Avanti"**
 
-!!! tip
-    Come il connettore in uscita del Passo A, anche questo connettore non instrada alcuna posta da solo. Viene utilizzato solo quando la regola `outgoing_to_mx` descritta più avanti gli reindirizza un messaggio.
+    !!! tip
+        Come il connettore in uscita del Passo A, anche questo connettore non instrada alcuna posta da solo. Viene utilizzato solo quando la regola `outgoing_to_mx` descritta più avanti gli reindirizza un messaggio.
 
 5. **Routing**: Selezionare **"Usa il record MX associato al dominio del partner"**
-   - Fare clic su **"Avanti"**
+    - Fare clic su **"Avanti"**
 
 6. **Restrizioni di sicurezza**: Lasciare deselezionata l'opzione **"Usa sempre Transport Layer Security (TLS) per proteggere la connessione"**, in modo che non si applichi alcuna restrizione di sicurezza
-   - Fare clic su **"Avanti"**
+    - Fare clic su **"Avanti"**
 
-!!! note
-    Questo connettore recapita la posta a qualsiasi destinatario esterno. Richiedere TLS o un certificato specifico bloccherebbe il recapito verso i server dei destinatari che non soddisfano questi requisiti.
+    !!! note
+        Questo connettore recapita la posta a qualsiasi destinatario esterno. Richiedere TLS o un certificato specifico bloccherebbe il recapito verso i server dei destinatari che non soddisfano questi requisiti.
 
 7. **Email di validazione**: Inserire un indirizzo email esterno (fuori dall'organizzazione)
-   - Fare clic su **"+"**, quindi su **"Convalida"**
-   - Attendere il completamento della validazione, quindi fare clic su **"Avanti"**
+    - Fare clic su **"+"**, quindi su **"Convalida"**
+    - Attendere il completamento della validazione, quindi fare clic su **"Avanti"**
 
 8. Rivedere le impostazioni e fare clic su **"Crea connettore"**
 
@@ -278,38 +329,38 @@ Questa regola reindirizza al connettore Send to MX i messaggi in uscita che torn
 
 3. **Nome regola**: Inserire:
 
-   ```plain
-   outgoing_to_mx
-   ```
+    ```plain
+    outgoing_to_mx
+    ```
 
 4. **Applica questa regola se**: Selezionare **"Le intestazioni del messaggio..."** → **"corrispondono a questi modelli di testo"**
-   - Nome intestazione: `outgoing`
-   - Modello di testo: `outgoing_<YOUR_DOMAIN>` (es. `outgoing_example.com`)
-   - Fare clic su **"Salva"**
+    - Nome intestazione: `outgoing`
+    - Modello di testo: `outgoing_<YOUR_DOMAIN>` (es. `outgoing_example.com`)
+    - Fare clic su **"Salva"**
 
-!!! note
-    L'intestazione `outgoing` deve essere già presente nel messaggio quando torna da HIN Gateway. Nella configurazione di riferimento HIN viene aggiunta da una regola separata (`set_header`), che si applica quando il mittente si trova all'interno dell'organizzazione e imposta l'intestazione `outgoing` sul valore `outgoing_<YOUR_DOMAIN>`. Senza questa intestazione, la regola `outgoing_to_mx` non si applica mai.
+    !!! note
+        L'intestazione `outgoing` deve essere già presente nel messaggio quando torna da HIN Gateway. Nella configurazione di riferimento HIN viene aggiunta da una regola separata (`set_header`), che si applica quando il mittente si trova all'interno dell'organizzazione e imposta l'intestazione `outgoing` sul valore `outgoing_<YOUR_DOMAIN>`. Senza questa intestazione, la regola `outgoing_to_mx` non si applica mai.
 
 5. **Fai quanto segue**: Selezionare **"Reindirizza il messaggio a"** → **"il seguente connettore"** → selezionare **"Send to MX"**
-   - Fare clic su **"Salva"**
+    - Fare clic su **"Salva"**
 
 6. **Eccetto se**: Lasciare vuoto
 
 7. Fare clic su **"Avanti"** per aprire le impostazioni della regola:
-   - **Modalità regola**: **"Imponi"**
-   - **Gravità**: **"Non specificata"**
-   - Lasciare deselezionate **"Attiva questa regola il"** e **"Disattiva questa regola il"**
-   - Selezionare **"Interrompi l'elaborazione di altre regole"**
-   - Lasciare deselezionata **"Rinvia il messaggio se l'elaborazione della regola non viene completata"**
-   - **Corrispondenza indirizzo mittente nel messaggio**: **"Intestazione"**
+    - **Modalità regola**: **"Imponi"**
+    - **Gravità**: **"Non specificata"**
+    - Lasciare deselezionate **"Attiva questa regola il"** e **"Disattiva questa regola il"**
+    - Selezionare **"Interrompi l'elaborazione di altre regole"**
+    - Lasciare deselezionata **"Rinvia il messaggio se l'elaborazione della regola non viene completata"**
+    - **Corrispondenza indirizzo mittente nel messaggio**: **"Intestazione"**
 
 8. Fare clic su **"Avanti"**, poi **"Fine"**, poi **"Fine"**
 
 9. **Impostare la priorità**: Fare clic sulla regola nell'elenco, poi su **"Modifica impostazioni regola"** e impostare una **priorità** più alta (numero più basso) rispetto alla regola di trasporto del Passo C, es. `1`
-   - Fare clic su **"Salva"**
+    - Fare clic su **"Salva"**
 
-!!! warning
-    **La priorità e l'opzione "Interrompi l'elaborazione di altre regole" sono critiche.** La regola deve essere valutata prima della regola del Passo C e deve interrompere l'elaborazione. Altrimenti un messaggio che torna da HIN Gateway può essere reindirizzato di nuovo a HIN Gateway invece di essere recapitato al destinatario.
+    !!! warning
+        **La priorità e l'opzione "Interrompi l'elaborazione di altre regole" sono critiche.** La regola deve essere valutata prima della regola del Passo C e deve interrompere l'elaborazione. Altrimenti un messaggio che torna da HIN Gateway può essere reindirizzato di nuovo a HIN Gateway invece di essere recapitato al destinatario.
 
 10. Rivedere i dettagli della regola. Dovrebbero mostrare:
     - **Nome regola**: outgoing_to_mx

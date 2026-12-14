@@ -51,6 +51,8 @@ STARGATE_SOURCE_ONLY=1 source "$SCRIPT_DIR/install.sh"
 . "$SCRIPT_DIR/lib/config-sync.sh"
 . "$SCRIPT_DIR/lib/manifest.sh"
 . "$SCRIPT_DIR/lib/keycloak-sync.sh"
+. "$SCRIPT_DIR/lib/network.sh"
+. "$SCRIPT_DIR/lib/snmp.sh"
 
 # Parse arguments. ENV_ONLY defaults from STARGATE_UPDATE_ENV_ONLY so that
 # `--release <tag> --env-only` survives the flag-less re-exec below: without
@@ -133,6 +135,13 @@ if [ "$LIST_RELEASES" = true ]; then
   exit 0
 fi
 
+if [ ! -f "$CONFIG_FILE" ]; then
+  echo "ERROR: $CONFIG_FILE not found; aborting." >&2
+  echo "  An update would continue with default settings, and its backup could not be restored." >&2
+  echo "  Put the file back (config/customer-config.sh in a backup archive) and run the update again." >&2
+  exit 1
+fi
+
 if [ -n "$RELEASE_TAG" ]; then
   echo "============================================"
   echo "  Release update: $RELEASE_TAG"
@@ -151,12 +160,13 @@ if [ -n "$RELEASE_TAG" ]; then
     echo "=== Skipping backup (--skip-backup) ==="
   else
     echo "=== Backing up before update (this can take a few minutes) ==="
-    # Exit 3: the archive exists but its Vault section is incomplete. An update
-    # does not modify KV data, so the rollback point is still usable.
+    # Exit 3: the archive exists but its Vault section is incomplete
+    # (customer-config.sh is checked above). An update does not change Vault,
+    # so it leaves recovery no worse than it already is.
     BACKUP_RC=0
     "$SCRIPT_DIR/backup.sh" --label "${CURRENT_VERSION}-pre_update" || BACKUP_RC=$?
     if [ "$BACKUP_RC" -eq 3 ]; then
-      echo "WARNING: pre-update backup is missing Vault secrets; continuing." >&2
+      echo "WARNING: pre-update backup is incomplete (see the errors above); continuing." >&2
     elif [ "$BACKUP_RC" -ne 0 ]; then
       echo "ERROR: pre-update backup failed (exit $BACKUP_RC); aborting." >&2
       exit "$BACKUP_RC"
@@ -271,6 +281,12 @@ if ! compose config --services 2>/dev/null | grep -qx idagent; then
   docker stop stargate-idagent >/dev/null 2>&1 || true
 fi
 
+docker wait stargate-stalwart-provision >/dev/null 2>&1 || true
+if stalwart_restart_requested; then
+  echo "Stalwart listener settings changed; restarting it so they apply..."
+  compose restart stalwart || echo "WARNING: could not restart stalwart" >&2
+fi
+
 # Handle Dozzle enable/disable and credential updates
 update_dozzle() {
   local dozzle_enabled
@@ -298,6 +314,9 @@ update_dozzle() {
 }
 
 update_dozzle
+
+echo ""
+apply_snmp_config || true
 
 # Clean up stale Docker resources (old images, orphaned volumes, build cache)
 echo ""

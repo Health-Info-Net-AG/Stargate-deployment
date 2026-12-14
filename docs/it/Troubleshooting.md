@@ -122,7 +122,9 @@ docker logs stargate-vault-init
 ```
 
 - Vault deve essere **dissigillato** affinché smimekeys, mxengine e policy funzionino. Le chiavi si trovano in `/var/data/vereign/secrets/vault-keys.json`.
-- Se `vault-init` è terminato con un codice di uscita diverso da zero, il file delle chiavi potrebbe mancare o essere danneggiato. Controllarne i log; eseguendo di nuovo `/usr/share/stargate-deployment/docker-compose/scripts/init-vault.sh` si ritenta il dissigillamento.
+- **Segnali che Vault è sigillato:** i servizi si riavviano di continuo con `503 Service Unavailable` da Vault nei log, le e-mail vengono rinviate e la pagina di accesso della dashboard può mostrare "Minified React error #441". `docker ps` mostra comunque `stargate-vault` come `healthy`, perché il suo healthcheck accetta di proposito un Vault sigillato.
+- **Soluzione:** `sudo systemctl restart stargate`. Il comando arresta lo stack ed esegue `start.sh`, che dissigilla Vault con il file delle chiavi e avvia i servizi nell'ordine corretto. Prevedere alcuni minuti di interruzione; i server mittenti ritentano, quindi nessuna e-mail va persa. Vault si sigilla a ogni riavvio del suo container (ad esempio dopo un arresto per memoria esaurita o un riavvio di Docker) e nulla lo dissigilla finché lo stack non viene riavviato.
+- Se `vault-init` è terminato con un codice di uscita diverso da zero, il file delle chiavi potrebbe mancare o essere danneggiato. Controllarne i log.
 
 !!! danger "Non eliminare `/var/data/vereign/secrets/vault-keys.json`"
     Perdere questo file significa perdere l'accesso a tutti i secret memorizzati. Conservarne un backup.
@@ -149,11 +151,11 @@ docker logs stargate-postgres --tail 50
     Se la porta `25` è bloccata, richiedere un'eccezione al proprio provider.
 - La posta **in uscita e il sealing** passano da Stalwart → **mxengine** (`:8084` HTTP, SMTP `:1587`): `docker logs stargate-mxengine`.
 - I **loop di posta** si manifestano con lo stesso messaggio che continua a circolare. Verificare che il record MX del proprio dominio non punti all'indirizzo IP di questa stessa appliance.
-- Il routing previsto è descritto in **[Configurazione relay di posta](Mail-relay-setup.md)** e **[Configurazione DNS](DNS-setup.md)**.
+- Il routing previsto è descritto in **[Integrazione Exchange](Exchange-integration.md)** e **[Configurazione DNS](DNS-setup.md)**.
 
 ### Aggiornamento non riuscito
 
-Sull'appliance VM, un aggiornamento avviato dalla dashboard viene eseguito dall'ops-agent in tre fasi: un **backup** (`backup.sh`), il **download** dell'immagine del sistema operativo di destinazione (`bootc switch`) e il **riavvio** su tale immagine. Iniziare con:
+Sull'appliance VM, un aggiornamento avviato dalla dashboard o un aggiornamento forzato pianificato da HIN viene eseguito dall'ops-agent in tre fasi: un **backup** (`backup.sh`), il **download** dell'immagine del sistema operativo di destinazione (`bootc switch`) e il **riavvio** su tale immagine. Iniziare con:
 
 ```bash
 docker logs stargate-ops-agent --tail 100     # the update orchestrator: backup, download, errors
@@ -166,9 +168,10 @@ Il container dell'ops-agent viene ricreato a ogni avvio, quindi il suo log copre
 - **Errore durante il download.** Lo stato dell'aggiornamento nella dashboard mostra l'errore come `bootc switch: ...`; il log dell'ops-agent registra solo `os select failed` con il codice di uscita. Di solito la VM non riesce a raggiungere il registry delle immagini (verificare l'accesso a Internet in uscita e il DNS) oppure il disco del sistema operativo è pieno (`df -h /sysroot`). La versione in esecuzione non è interessata; avviare di nuovo l'aggiornamento una volta risolta la causa.
 - **Scaricato, ma la versione non è cambiata.** La nuova versione viene attivata solo con un riavvio. Se si è scelto `Later`, riavviare la VM (`sudo systemctl reboot`) e controllare di nuovo `hingateway-status`. Se la VM è stata riavviata e mostra ancora la versione precedente come avviata, è tornata automaticamente indietro - vedere il punto successivo.
 - **Rollback automatico dopo un avvio non riuscito.** Dopo l'avvio di una nuova versione vengono eseguiti controlli di integrità - tra gli altri, se Docker è in esecuzione, se il Data Disk è montato e se lo stack Stargate funziona, oltre ai controlli predefiniti del sistema operativo. Se un controllo obbligatorio non riesce, l'avvio viene contrassegnato come RED e la VM riavvia autonomamente la versione precedente. `journalctl -u greenboot-healthcheck` indica quale controllo non è riuscito. Risolvere la causa prima di riprovare l'aggiornamento; un semplice riavvio ripete lo stesso rollback. Se la nuova versione aveva già modificato uno schema di database, oppure l'aggiornamento non riuscito era il primo verso un'immagine con supporto per il Data Disk (lo stack mostra allora una `/var/data` vuota, ma i dati sono intatti), leggere le [avvertenze sul rollback](Docker-advanced.md#rollback) prima di fare qualsiasi altra cosa.
+- **Un aggiornamento forzato non è riuscito.** Un aggiornamento pianificato da HIN (vedere [Aggiornamento forzato](Docker-advanced.md#aggiornamento-forzato)) passa per lo stesso backup, lo stesso download e lo stesso riavvio di un aggiornamento dalla dashboard, quindi i punti sopra valgono anche per esso. Le sue righe specifiche nel log dell'ops-agent sono `running force update` all'avvio, `rebooting host for force update` una volta preparata la nuova versione e `force update failed` con la causa in `message` in caso di errore. Un errore che si manifesta solo dopo il riavvio, come un rollback automatico, compare nel log del nuovo avvio un intervallo di controllo dopo l'avvio, come `force update failed` con `host is running <versione> instead of <versione di destinazione>`. `failed to fetch force update from CA` significa che l'appliance non è riuscita a raggiungere HIN, di solito perché il tunnel WireGuard è interrotto (controllare `docker logs stargate-irisagent`); riprova al controllo successivo. `OS is busy, force update waits for next tick` significa che era in corso un aggiornamento, un rollback o un riavvio dalla dashboard e l'aggiornamento forzato attende il controllo successivo.
 - **La nuova versione si avvia ma non funziona correttamente.** Controllare il controllo di integrità all'avvio con `journalctl -u greenboot-healthcheck` e lo stack con `/usr/share/stargate-deployment/docker-compose/scripts/health-check.sh -v`. Per tornare alla versione precedente, utilizzare `Roll back` nella dashboard oppure eseguire `hingateway-rollback && sudo systemctl reboot` - leggere prima le [avvertenze sul rollback](Docker-advanced.md#rollback).
 - Dopo un aggiornamento riuscito, verificare che le versioni siano state applicate: `/usr/share/stargate-deployment/docker-compose/scripts/gather-app-versions.sh` (oppure i tag delle immagini in `docker compose ps`).
-- Se un singolo servizio resta bloccato dopo un aggiornamento, ricreare solo quel servizio: `cd /usr/share/stargate-deployment/docker-compose && sudo docker compose --env-file /var/data/vereign/.env up -d --no-deps --force-recreate <service>`. `sudo` è necessario perché solo root può leggere `.env`, e `--no-deps` impedisce a Compose di ricreare anche le dipendenze del servizio, come Vault, che ripartirebbe sigillato. Se esiste `/var/data/vereign/docker-compose.override.yml` (o `.yaml`), aggiungere `-f docker-compose.yml -f <file di override>` dopo `--env-file /var/data/vereign/.env` in modo che l'override resti applicato. Anche i servizi che appartengono a un profilo lo richiedono: aggiungere `--profile dozzle` per `dozzle` e `oauth2-proxy`, `--profile keri-idagent` per `idagent` e `--profile keri-watcher` per `watcher`.
+- Se un singolo servizio resta bloccato dopo un aggiornamento, ricreare solo quel servizio: `cd /usr/share/stargate-deployment/docker-compose && sudo docker compose --env-file /var/data/vereign/.env up -d --no-deps --force-recreate <service>`. `sudo` è necessario perché solo root può leggere `.env`, e `--no-deps` impedisce a Compose di ricreare anche le dipendenze del servizio, come Vault, che ripartirebbe sigillato. Anche i servizi che appartengono a un profilo lo richiedono: aggiungere `--profile dozzle` per `dozzle` e `oauth2-proxy`, `--profile keri-idagent` per `idagent` e `--profile keri-watcher` per `watcher`.
 
 Su un'installazione Compose semplice (un `git clone` gestito autonomamente) non esiste un aggiornamento tramite l'ops-agent: `update.sh` viene eseguito manualmente e il suo output viene aggiunto a `/var/data/vereign/update.log`, con l'esecuzione più recente alla fine. I passaggi di aggiornamento sono descritti in [Installazione Compose semplice](Docker-advanced.md#installazione-compose-semplice).
 
@@ -258,14 +261,32 @@ Il certificato TLS e diversi URL dei servizi vengono derivati dall'IP al primo a
 ## 5. Archiviazione e disco
 
 ```bash
-df -h /                              # is the disk full?
-docker system df                     # space used by images / containers / volumes
-du -sh /var/lib/docker/volumes/*     # per-volume usage (Postgres, SeaweedFS, Loki, ...)
+df -h /sysroot /var/data             # OS disk (on a plain Docker install: /) and Data Disk
+sudo docker system df                # space used by images / containers
+sudo du -sh /var/data/*              # per-service usage on the Data Disk (postgres, seaweedfs, loki, ...)
 ```
 
-- I log dei container hanno un limite massimo (json-file, 100 MB × 5 per container), quindi non dovrebbero riempire il disco; immagini e volumi, invece, possono farlo.
-- Per liberare spazio in sicurezza: `docker image prune -af` (rimuove solo le immagini non utilizzate). Evitare `docker system prune --volumes`, che elimina i volumi dei dati.
+- Il disco del sistema contiene le immagini Docker, i container e i relativi log. Tutti i dati dei servizi (database, posta, archiviazione a oggetti) si trovano sul Data Disk in `/var/data`.
+- I log dei container hanno un limite massimo (json-file, 100 MB × 5 per container), ma insieme alle immagini e al journal di sistema possono comunque riempire un disco del sistema di piccole dimensioni.
+- Per liberare spazio sul disco del sistema: `sudo docker image prune -af` (rimuove solo le immagini non utilizzate). Evitare `docker system prune --volumes`.
 - L'archiviazione a oggetti è gestita da **SeaweedFS** (`stargate-seaweedfs`): `docker logs stargate-seaweedfs --tail 50`.
+
+### Docker non si avvia perché il disco del sistema è pieno
+
+Quando sul disco del sistema non c'è più spazio libero, Docker non si avvia e lo stack resta fermo. Liberare spazio, quindi avviare di nuovo Docker:
+
+```bash
+sudo journalctl --vacuum-size=100M                                              # shrink the system journal
+sudo find /var/lib/docker/containers -name '*-json.log' -exec truncate -s 0 {} +  # empty container logs
+df -h /sysroot                                                                  # confirm free space
+
+sudo systemctl reset-failed docker docker.socket containerd
+sudo systemctl start docker.socket docker
+sudo systemctl is-active docker                                                 # expect: active
+sudo docker image prune -af                                                     # remove unused images
+```
+
+Quando Docker è `active`, controllare lo stack con `systemctl status stargate` e, se necessario, avviarlo con `sudo systemctl start stargate`.
 
 ---
 

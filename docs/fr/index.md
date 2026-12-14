@@ -123,6 +123,7 @@ Les éléments suivants doivent être disponibles ou confirmés avant l'installa
 | `443` | TCP | Utilisé pour administrer HIN Gateway via le tableau de bord web |
 | `8180` | TCP | Utilisé par Keycloak pour authentifier les utilisateurs du tableau de bord HIN Gateway |
 | `8190` | TCP | Facultatif. Requis pour le dépannage et la consultation des journaux |
+| `161` | UDP | Facultatif. Surveillance SNMP ; à autoriser uniquement depuis vos serveurs de surveillance, voir [SNMP](Monitoring.md#snmp) |
 | `22` | TCP | Facultatif. Requis pour le dépannage et la modification de la configuration |
 
 #### Accès réseau sortant (le serveur doit atteindre)
@@ -132,12 +133,14 @@ Les éléments suivants doivent être disponibles ou confirmés avant l'installa
 | `registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com` | `443` | TCP | Registre d'images Docker Hub |
 | `quay.io` | `443` | TCP | Registre de conteneurs (Keycloak, oauth2-proxy) |
 | `github.com` | `443` | TCP | Dépôt de politiques (policy-sync) |
+| `release-assets.githubusercontent.com`, `objects.githubusercontent.com` | `443` | TCP | Téléchargements des releases GitHub (`github.com` redirige ici) : paquet de l'interface d'administration web de Stalwart et règles du filtre anti-spam. Autoriser par nom d'hôte, les adresses IP changent. Si l'accès est bloqué, Stalwart attend 60 s le téléchargement à chaque démarrage et le démarrage de la passerelle peut échouer. |
+| `database.clamav.net` | `443` | TCP | Mises à jour des signatures antivirus ClamAV. Autoriser par nom d'hôte, les adresses IP changent (Cloudflare). Si l'accès est bloqué, ClamAV n'a pas de base de signatures et tous les courriels transitant par la passerelle sont différés (`451 4.3.5`). |
 | Votre propre point de terminaison Loki (p. ex. `loki.example.com`) | `443` | TCP | Optionnel. Nécessaire uniquement si vous fournissez votre propre instance Loki vers laquelle la stack doit envoyer les logs (Alloy → Loki) |
-| Serveur de mise à jour d'Alpine, AlmaLinux, etc. | `80` | TCP | Divers serveurs de mise à jour - https://hub.docker.com/ |
+| Serveur de mise à jour d'Alpine, AlmaLinux etc. | `80, 443` | TCP | Divers serveurs de mise à jour - https://hub.docker.com/ |
 | Serveurs de courrier de destination | `25` | TCP | Livraison des courriels sortants via recherche MX, ou livraison au MTA suivant configuré comme serveur sortant. |
 | Serveurs DNS | `53` | UDP+TCP | Sortant vers les serveurs DNS publics |
 | `ntp.metas.ch` (serveur NTP par défaut) | `123` | UDP | NTP synchronise les horloges des ordinateurs, serveurs, équipements réseau et machines virtuelles avec des sources de temps précises |
-| Pairs WireGuard (réseau HIN) | `19818` | UDP+TCP | WireGuard - tunnel crypté pour la communication agent-à-agent <br> Actuellement, HIN Central Stargate utilise l’adresse IPv4 suivante : `185.98.123.16`. Dans des circonstances peu probables, l’un des autres adresses IP figurant dans la [liste ASN de Cloudscale](https://www.ip2location.com/as59414) pourrait également être utilisé. |
+| Pairs WireGuard (réseau HIN) | `19818` | UDP+TCP | WireGuard - tunnel crypté pour la communication agent-à-agent <br> <details class="note"><summary>HIN Gateway Central Server</p></summary><p>Actuellement, HIN Gateway Central utilise l’adresse IPv4 suivante : `185.98.123.16`. Dans des circonstances peu probables, l’un des autres adresses IP figurant dans la [liste ASN de Cloudscale](https://www.ip2location.com/as59414) pourrait également être utilisé.</p></details> |
 | `witness-{1,2,3}.verify-mail.hin-infra.ch` | `443` | TCP | Pool de témoins KERI de HIN - requis pour la vérification des identités des agents (idagent / watcher) |
 | `app.hin.ch` | `443` | TCP | Liste des membres / domaines de messagerie HIN (mxengine) |
 | `apisix.verify-mail.hin-infra.ch` | `443` | TCP | Enregistrement de la passerelle HIN lors de l'intégration (tableau de bord) |

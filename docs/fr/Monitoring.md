@@ -12,6 +12,7 @@ Stargate inclut des services intégrés de surveillance et de collecte de logs q
 | Loki | `3100` (interne) | Backend d'agrégation de logs local |
 | Dozzle | `8190` | Visualisateur de logs de conteneurs basé sur le web (HTTPS, SSO Keycloak ; optionnel) |
 | oauth2-proxy | `8190` | Partie fiable OIDC qui authentifie l'accès Dozzle (avec Dozzle) |
+| snmpd | `161/udp` | SNMP v2c, lecture seule : système, CPU, mémoire et disques (VM HIN Gateway uniquement ; optionnel) |
 
 ---
 
@@ -146,6 +147,106 @@ Le service node-exporter expose des métriques standard au niveau de l'hôte (CP
 
 ---
 
+## SNMP
+
+La VM HIN Gateway peut répondre aux requêtes SNMP de votre système de surveillance (par exemple PRTG, Zabbix, Checkmk ou LibreNMS). SNMP est désactivé par défaut.
+
+- SNMP v2c, en lecture seule, sur le port UDP `161` (IPv4 uniquement)
+- Seuls les serveurs de surveillance que vous indiquez peuvent l'interroger, et uniquement avec votre chaîne de communauté
+- Il fournit les informations système, le CPU, la mémoire et l'occupation des deux disques. Les interfaces réseau ne sont pas incluses
+
+!!! note
+    Ces paramètres ne fonctionnent qu'avec l'image VM de HIN Gateway. Sur un serveur où vous avez installé HIN Gateway vous-même avec Docker, ils n'ont aucun effet : installez et configurez plutôt `net-snmp` directement sur l'hôte.
+
+### Paramètres
+
+Les paramètres SNMP se trouvent dans `/var/data/vereign/customer-config.sh` :
+
+| Paramètre | Description |
+|---------|-------------|
+| `SNMP_ENABLED` | `"true"` active SNMP, `"false"` (valeur par défaut) le désactive |
+| `SNMP_COMMUNITY` | Obligatoire. 8 à 64 caractères parmi `A-Z`, `a-z`, `0-9` et `. _ ~ -`. Traitez-la comme un mot de passe : SNMP v2c la transmet en clair |
+| `SNMP_ALLOWED_SOURCES` | Obligatoire. Adresses ou réseaux IPv4 de vos serveurs de surveillance, séparés par des espaces. Indiquez un réseau par son adresse réseau (`10.0.1.0/24`, et non `10.0.1.5/24`). `0.0.0.0` et `/0` ne sont pas acceptés |
+| `SNMP_LOCATION` | Facultatif. Renvoyé comme `sysLocation` |
+| `SNMP_CONTACT` | Facultatif. Renvoyé comme `sysContact` |
+
+`SNMP_LOCATION` et `SNMP_CONTACT` peuvent contenir jusqu'à 255 caractères, mais pas `"`, `` ` ``, `$` ni `\`.
+
+### Activer SNMP
+
+1. Connectez-vous à la VM HIN Gateway en SSH.
+2. Ouvrez `/var/data/vereign/customer-config.sh` et définissez les paramètres SNMP, par exemple :
+
+    ```bash
+    SNMP_ENABLED="true"
+    SNMP_COMMUNITY="Mon1tor-Example-2026"
+    SNMP_ALLOWED_SOURCES="10.0.0.5 10.0.1.0/24"
+    SNMP_LOCATION="Salle des serveurs, Berne"
+    SNMP_CONTACT="it@example.com"
+    ```
+
+3. Appliquez les paramètres :
+
+    ```bash
+    sudo systemctl restart stargate
+    ```
+
+    Cela redémarre tous les services de HIN Gateway et prend quelques minutes. Les serveurs de messagerie expéditeurs réessaient, aucun e-mail n'est donc perdu.
+
+4. Dans votre pare-feu réseau, autorisez le port UDP `161` vers la VM HIN Gateway uniquement depuis vos serveurs de surveillance.
+
+Si un paramètre n'est pas valide, SNMP reste désactivé et le reste de HIN Gateway démarre normalement. Pour en connaître la raison, exécutez :
+
+```bash
+sudo journalctl -u stargate -b | grep -i snmp
+```
+
+### Vérifier le fonctionnement
+
+Exécutez ces commandes sur votre serveur de surveillance (elles nécessitent les outils `net-snmp`). Remplacez `<community>` par votre chaîne de communauté et `<GATEWAY_IP>` par l'adresse de la VM HIN Gateway :
+
+```bash
+snmpget -v2c -c '<community>' <GATEWAY_IP> 1.3.6.1.2.1.1.5.0 1.3.6.1.2.1.1.3.0
+snmpwalk -v2c -c '<community>' <GATEWAY_IP> 1.3.6.1.4.1.2021.9.1.2
+```
+
+La première commande renvoie le nom d'hôte et la durée de fonctionnement. La seconde liste les deux disques surveillés, `/var` et `/var/data`.
+
+En l'absence de réponse (délai dépassé) :
+
+- HIN Gateway ne répond ni à une chaîne de communauté incorrecte, ni à une adresse absente de `SNMP_ALLOWED_SOURCES`. S'il y a du NAT entre le serveur de surveillance et HIN Gateway, indiquez l'adresse après le NAT.
+- Vérifiez que votre pare-feu autorise le port UDP `161`.
+- Sur la VM HIN Gateway, vérifiez que `systemctl is-active snmpd` affiche `active` et recherchez les messages SNMP avec la commande `journalctl` ci-dessus. Les erreurs du service SNMP lui-même s'affichent avec `sudo journalctl -u snmpd`.
+
+### Désactiver SNMP
+
+Définissez `SNMP_ENABLED="false"` dans `/var/data/vereign/customer-config.sh` et exécutez `sudo systemctl restart stargate`.
+
+### Valeurs pour votre système de surveillance
+
+| Quoi | Objet | OID | Remarques |
+|------|--------|-----|-------|
+| Nom d'hôte | `sysName.0` | `.1.3.6.1.2.1.1.5.0` |  |
+| Durée de fonctionnement | `sysUpTime.0` | `.1.3.6.1.2.1.1.3.0` | Temps écoulé depuis le démarrage du service SNMP, en centièmes de seconde |
+| Emplacement | `sysLocation.0` | `.1.3.6.1.2.1.1.6.0` | Issu de `SNMP_LOCATION` |
+| Contact | `sysContact.0` | `.1.3.6.1.2.1.1.4.0` | Issu de `SNMP_CONTACT` |
+| Charge CPU par cœur | `hrProcessorLoad` | `.1.3.6.1.2.1.25.3.3.1.2` | Pourcentage, moyenne sur la dernière minute, une ligne par cœur |
+| Charge moyenne | `laLoad` | `.1.3.6.1.4.1.2021.10.1.3` | Lignes `.1`, `.2` et `.3` : 1, 5 et 15 minutes |
+| Mémoire totale | `memTotalReal.0` | `.1.3.6.1.4.1.2021.4.5.0` | kB |
+| Mémoire disponible | `memAvailReal.0` | `.1.3.6.1.4.1.2021.4.6.0` | kB. Utilisez cette valeur pour les alertes mémoire |
+| Disque | `dskPath` | `.1.3.6.1.4.1.2021.9.1.2` | `/var` (disque système) et `/var/data` (disque de données) |
+| Occupation du disque | `dskPercent` | `.1.3.6.1.4.1.2021.9.1.9` | Pourcentage. Utilisez cette valeur pour les alertes disque |
+| Taille du disque | `dskTotal` | `.1.3.6.1.4.1.2021.9.1.6` | kB. Pour les disques de plus de 2 To, utilisez `dskTotalHigh` et `dskTotalLow` (`.9.1.12` et `.9.1.11`) |
+| Espace disque libre | `dskAvail` | `.1.3.6.1.4.1.2021.9.1.7` | kB. Pour les disques de plus de 2 To, utilisez `dskAvailHigh` et `dskAvailLow` (`.9.1.14` et `.9.1.13`) |
+
+!!! note "Disques et mémoire dans les capteurs découverts automatiquement"
+    De nombreux systèmes de surveillance lisent aussi d'eux-mêmes la table de stockage HOST-RESOURCES (`hrStorageTable`, `.1.3.6.1.2.1.25.2.3`). Sur la VM HIN Gateway, cette table liste plusieurs fois le disque système (`/var`, `/etc`, `/sysroot`, `/boot` et d'autres sont des vues du même disque) ainsi que quelques petits systèmes de fichiers en mémoire (`/run`, `/tmp`, `/dev/shm`). `/run/user/...` n'apparaît que lorsqu'une personne est connectée. Dans la même table, « Physical memory » compte le cache de fichiers comme utilisé ; la valeur est donc généralement proche de 100 %. Pour les alertes, utilisez `dskPercent` et `memAvailReal` du tableau ci-dessus.
+
+!!! tip
+    Une modification des paramètres SNMP redémarre le service SNMP, ce qui remet `sysUpTime` à zéro. Certains systèmes de surveillance le signalent comme un redémarrage. Un redémarrage de HIN Gateway sans modification SNMP ne redémarre pas le service SNMP.
+
+---
+
 ## Résumé des ports exposés
 
 | Port | Service | Protocole | Objectif |
@@ -157,3 +258,4 @@ Le service node-exporter expose des métriques standard au niveau de l'hôte (CP
 | `2115` | policy | HTTP | Métriques de l'application (Prometheus) |
 | `2116` | mxengine | HTTP | Métriques de l'application (Prometheus) |
 | `9091` | APISIX | HTTP | Métriques de la passerelle (Prometheus) |
+| `161` | snmpd | UDP (SNMP v2c) | Métriques de l'hôte (SNMP, VM HIN Gateway uniquement ; optionnel) |

@@ -185,35 +185,6 @@ fi
 echo ""
 
 # ------------------------------------------------------------------
-# 6. WireGuard tunnel
-# ------------------------------------------------------------------
-echo "--- WireGuard ---"
-
-wg_output=$(docker exec stargate-irisagent wg show 2>/dev/null)
-if [ $? -eq 0 ] && [ -n "$wg_output" ]; then
-  peer_count=$(echo "$wg_output" | grep -c "^peer:")
-  if [ "$peer_count" -gt 0 ]; then
-    pass "WireGuard interface up ($peer_count peer(s))"
-    # Check latest handshake (indicates active tunnel)
-    handshake=$(echo "$wg_output" | grep "latest handshake" | head -1)
-    if [ -n "$handshake" ]; then
-      pass "Tunnel active — $handshake"
-    else
-      warn "No recent handshake (tunnel may not have exchanged data yet)"
-    fi
-  else
-    warn "WireGuard interface up but no peers configured"
-  fi
-  if $VERBOSE; then
-    echo "$wg_output" | sed 's/^/         /'
-  fi
-else
-  warn "WireGuard interface not available (irisagent may still be initializing)"
-fi
-
-echo ""
-
-# ------------------------------------------------------------------
 # 7. Stalwart MTA
 # ------------------------------------------------------------------
 echo "--- Stalwart MTA ---"

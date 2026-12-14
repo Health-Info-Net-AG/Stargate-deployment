@@ -200,6 +200,29 @@ MTACONF_SVC_PASSWORD=""  # Auto-generated if empty
 DOZZLE_ENABLED="true"
 
 # ==============================================================================
+# OPTIONAL: SNMP Monitoring (appliance image only)
+# ==============================================================================
+# Read-only SNMP v2c on UDP 161 (IPv4) with system information, CPU, RAM and
+# the disk usage of /var (OS disk) and /var/data (Data Disk).
+# Apply changes with: systemctl restart stargate
+# Allow UDP 161 in your firewall only from the monitoring server.
+
+# SNMP monitoring (VM appliance only): "true" enables it. Apply with: systemctl restart stargate
+SNMP_ENABLED="false"
+
+# SNMP community string: 8-64 characters from A-Z a-z 0-9 . _ ~ -
+SNMP_COMMUNITY=""
+
+# SNMP: IPv4 addresses or networks of the monitoring server, e.g. "10.0.0.5 10.0.1.0/24". Allow UDP 161 only from them
+SNMP_ALLOWED_SOURCES=""
+
+# SNMP sysLocation (optional)
+SNMP_LOCATION=""
+
+# SNMP sysContact (optional)
+SNMP_CONTACT=""
+
+# ==============================================================================
 # REQUIRED: WireGuard Configuration
 # ==============================================================================
 # Local WireGuard settings for this IRIS AGENT instance.

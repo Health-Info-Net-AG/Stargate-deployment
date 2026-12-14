@@ -72,6 +72,7 @@ plugins:
       redirect_maps:
         "vm/VM-images-list.md": "vm/VM-Catalog.md"
         "Testing.md": "index.md"
+        "Mail-relay-setup.md": "Exchange-integration.md"
 #        'old/file.md': 'new/file.md'
 #        'some_file.md': 'http://external.url.com/foobar'
   - print-site
@@ -180,7 +181,6 @@ nav:
       - Anwendungsübersicht: Applications.md
       - Überwachung und Logs: Monitoring.md
       - Exchange-Integration: Exchange-integration.md
-      - Mail-Relay-Einrichtung: Mail-relay-setup.md
       - DNS-Einrichtung: DNS-setup.md
       - E-Mail-Authentifizierung (DKIM ARC SPF DMARC): Email-authentication-DKIM-ARC-SPF-DMARC.md
       - Update und Rollback von HIN Gateway: update-hin-gateway.md
@@ -188,6 +188,9 @@ nav:
       - Benutzerdefiniertes NTP konfigurieren: Configure-ntp.md
       - Basic-Authentifizierung für eingehende Verbindungen: inbound-connection-authentication.md
       - Basic-Authentifizierung für ausgehende Verbindungen: outbound-connection-authentication.md
+      - Domain-Zertifikate erneuern und widerrufen: renew-revoke.md
+      - Eine Domain löschen: Delete-domain.md
+      - Externe Linux-Tools installieren: Install-external-Linux-tools.md
   - Server-Installation:
       - Container:
           - Installation mit Docker: Docker-deploy.md

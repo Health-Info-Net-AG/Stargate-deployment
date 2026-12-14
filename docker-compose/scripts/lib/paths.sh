@@ -33,6 +33,9 @@ BACKUP_DIR="$DATA_DIR/backups"
 CHRONY_DIR="$VEREIGN_DIR/chrony"
 CHRONY_SOURCES_FILE="$CHRONY_DIR/ntp.sources"
 
+SNMP_DIR="$VEREIGN_DIR/snmp"
+SNMP_COMMUNITY_FILE="$SNMP_DIR/community.conf"
+
 # Canonical compose invocation. PROJECT_DIR is the read-only docker-compose/
 # dir the caller lives under (/usr/share/... on bootc, the git checkout on
 # manual installs); --env-file points at the relocated .env so bare `docker
@@ -70,4 +73,8 @@ compose() {
   else
     docker compose --project-directory "$PROJECT_DIR" --env-file "$ENV_FILE" "$@"
   fi
+}
+
+compose_service_image() {
+  compose config --format json 2>/dev/null | jq -r --arg svc "$1" '.services[$svc].image // empty'
 }

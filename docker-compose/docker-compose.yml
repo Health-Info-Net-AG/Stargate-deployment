@@ -1,4 +1,10 @@
 # Docker Compose configuration for Stargate Alpha environment
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "3"
+
 x-keycloak-environment: &keycloak-environment
   KC_DB: postgres
   KC_DB_URL: "jdbc:postgresql://postgres:5432/keycloak"
@@ -21,14 +27,10 @@ services:
 
   postgres:
     # renovate: datasource=docker depName=postgres
-    image: postgres:18.6-alpine
+    image: postgres:18.7-alpine
     container_name: stargate-postgres
     restart: unless-stopped
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
@@ -54,11 +56,7 @@ services:
     image: hashicorp/vault:1.21.4
     container_name: stargate-vault
     restart: unless-stopped
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     cap_add:
       - IPC_LOCK
     environment:
@@ -87,14 +85,10 @@ services:
 
   seaweedfs:
     # renovate: datasource=docker depName=chrislusf/seaweedfs
-    image: chrislusf/seaweedfs:4.52
+    image: chrislusf/seaweedfs:4.57
     container_name: stargate-seaweedfs
     restart: unless-stopped
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     entrypoint: /bin/sh
     command:
       - -c
@@ -151,13 +145,9 @@ services:
   # SeaweedFS bucket initialization
   seaweedfs-init:
     # renovate: datasource=docker depName=amazon/aws-cli
-    image: amazon/aws-cli:2.39.5
+    image: amazon/aws-cli:2.43.7
     container_name: stargate-seaweedfs-init
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     depends_on:
       seaweedfs:
         condition: service_healthy
@@ -177,15 +167,11 @@ services:
 
   # Vault initialization container
   vault-init:
-    # renovate: datasource=docker depName=registry.vereign.io/svdh/verimesh-gateway-init
-    image: registry.vereign.io/svdh/verimesh-gateway-init:v0.0.1
+    # renovate: datasource=docker depName=healthinfonetag/gateway-init
+    image: healthinfonetag/gateway-init:v0.0.4
     container_name: stargate-vault-init
     user: root
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     depends_on:
       vault:
         condition: service_healthy
@@ -193,6 +179,7 @@ services:
       VAULT_ADDR: "http://vault:8200"
       # WireGuard private key (optional - if set, will be written to Vault for irisagent)
       WG_PRIVATE_KEY: ${WG_PRIVATE_KEY:-}
+      VAULT_ALLOW_REINIT: ${VAULT_ALLOW_REINIT:-false}
     volumes:
       - ./scripts:/scripts:ro
       - ${STARGATE_DATA_DIR:-/var/data}/vereign/secrets:/secrets
@@ -205,11 +192,7 @@ services:
     image: quay.io/keycloak/keycloak:26.8.2
     container_name: stargate-keycloak
     restart: unless-stopped
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     # Intentionally depends only on the local postgres - no external DB or identity providers
     depends_on:
       postgres:
@@ -239,14 +222,10 @@ services:
   # Idempotent: if the admin already changed their password (auth with the
   # configured value fails), the script exits cleanly without touching anything.
   keycloak-init:
-    # renovate: datasource=docker depName=registry.vereign.io/svdh/verimesh-gateway-init
-    image: registry.vereign.io/svdh/verimesh-gateway-init:v0.0.1
+    # renovate: datasource=docker depName=healthinfonetag/gateway-init
+    image: healthinfonetag/gateway-init:v0.0.4
     container_name: stargate-keycloak-init
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     depends_on:
       keycloak:
         condition: service_healthy
@@ -264,11 +243,7 @@ services:
     image: quay.io/keycloak/keycloak:26.8.2
     container_name: stargate-keycloak-sync
     user: "0"
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     depends_on:
       keycloak:
         condition: service_healthy
@@ -288,14 +263,10 @@ services:
   # Generates /config/apisix/generated/apisix.yaml from the template by
   # substituting KEYCLOAK_APISIX_CLIENT_SECRET with envsubst.
   apisix-init:
-    # renovate: datasource=docker depName=registry.vereign.io/svdh/verimesh-gateway-init
-    image: registry.vereign.io/svdh/verimesh-gateway-init:v0.0.1
+    # renovate: datasource=docker depName=healthinfonetag/gateway-init
+    image: healthinfonetag/gateway-init:v0.0.4
     container_name: stargate-apisix-init
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     volumes:
       - ./config/apisix/apisix.yaml.template:/templates/apisix.yaml.template:ro
       - ${STARGATE_DATA_DIR:-/var/data}/vereign/apisix:/output
@@ -319,14 +290,10 @@ services:
 
   nats:
     # renovate: datasource=docker depName=nats
-    image: nats:2.15.2-alpine
+    image: nats:2.15.3-alpine
     container_name: stargate-nats
     restart: unless-stopped
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     command:
       - "-m"
       - "8222"
@@ -347,11 +314,7 @@ services:
   autoheal:
     container_name: autoheal
     restart: always
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     # https://hub.docker.com/r/willfarrell/autoheal
     # renovate: datasource=docker depName=willfarrell/autoheal
     image: willfarrell/autoheal:latest@sha256:7c9c34206a6c30dbc67a2d4f9b54adf0aec32348cf18c7e25f34452a56eea94e
@@ -380,14 +343,10 @@ services:
 
   smimekeys-client:
     # renovate: datasource=docker depName=healthinfonetag/smimekeys
-    image: healthinfonetag/smimekeys:v0.0.40
+    image: healthinfonetag/smimekeys:v0.0.44
     container_name: stargate-smimekeys-client
     restart: unless-stopped
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     depends_on:
       postgres:
         condition: service_healthy
@@ -450,14 +409,10 @@ services:
 
   policy:
     # renovate: datasource=docker depName=healthinfonetag/policy
-    image: healthinfonetag/policy:v0.0.15
+    image: healthinfonetag/policy:v0.0.16
     container_name: stargate-policy
     restart: unless-stopped
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     depends_on:
       postgres:
         condition: service_healthy
@@ -495,14 +450,10 @@ services:
 
   irisagent:
     # renovate: datasource=docker depName=healthinfonetag/irisagent
-    image: healthinfonetag/irisagent:v0.0.21
+    image: healthinfonetag/irisagent:v0.0.24
     container_name: stargate-irisagent
     restart: unless-stopped
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     depends_on:
       postgres:
         condition: service_healthy
@@ -561,9 +512,11 @@ services:
       CERT_CA_IRISAGENT_DOMAIN: "${CERT_CA_IRISAGENT_DOMAIN:-}"
 
       # message size limit
-      HTTP_MAX_REQUEST_BODY_SIZE: "31457280"
+      HTTP_MAX_REQUEST_BODY_SIZE: "52428800"
 
       LOG_LEVEL: "info"
+      GOMEMLIMIT: "900MiB"
+    mem_limit: 1g
     ports:
       # Bind to loopback only: unauthenticated API; external access goes through
       # APISIX (/irisagent/*, oidc-bearer). localhost keeps health-check.sh working.
@@ -577,14 +530,10 @@ services:
 
   mxengine:
     # renovate: datasource=docker depName=healthinfonetag/mxengine
-    image: healthinfonetag/mxengine:v0.0.62
+    image: healthinfonetag/mxengine:v0.0.67
     container_name: stargate-mxengine
     restart: unless-stopped
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     depends_on:
       postgres:
         condition: service_healthy
@@ -605,7 +554,7 @@ services:
       INBOUND_HTTP_READ_TIMEOUT: "10s"
       INBOUND_HTTP_WRITE_TIMEOUT: "10s"
       INBOUND_HTTP_IDLE_TIMEOUT: "60s"
-      INBOUND_HTTP_MAX_SIZE: "20971520"
+      INBOUND_HTTP_MAX_SIZE: "52428800"
       INBOUND_HTTP_PUBLIC_ADDRESS: "${MXENGINE_PUBLIC_ADDRESS:-http://localhost:8084}"
 
       # SMTP
@@ -613,7 +562,7 @@ services:
       INBOUND_SMTP_HOST: ""
       INBOUND_SMTP_PORT: "1587"
       INBOUND_SMTP_APP_NAME: "mxengine local"
-      INBOUND_SMTP_MAX_SIZE: "20971520"
+      INBOUND_SMTP_MAX_SIZE: "52428800"
       INBOUND_SMTP_TLS: "false"
       INBOUND_SMTP_AUTH: "false"
       INBOUND_SMTP_FORWARD_ENCRYPTED_ON_FAILURE: "false"
@@ -643,10 +592,12 @@ services:
 
       # Policy
       POLICY_ADDR: "http://policy:8080"
+      POLICY_HEADER_CHECK_ENABLED: "false"
+      POLICY_HEADER_CHECK_POLICY: "headers/check"
       POLICY_OUTBOUND: "outbound/delivery"
 
       # Outbound (disabled for local)
-      OUTBOUND_WORKERS: "15"
+      OUTBOUND_WORKERS: "5"
       OUTBOUND_QUEUE_POLL_INTERVAL: "1s"
       OUTBOUND_MAX_MESSAGE_RETRIES: "30"
       NACK_WAIT_RETRY: "5m"
@@ -679,6 +630,9 @@ services:
 
       # Metrics
       METRICS_ADDR: ":2112"
+
+      GOMEMLIMIT: "1800MiB"
+    mem_limit: 2g
     ports:
       - "127.0.0.1:8084:8080"
       - "2116:2112"
@@ -691,15 +645,11 @@ services:
 
   idagent:
     # renovate: datasource=docker depName=healthinfonetag/idagent
-    image: healthinfonetag/idagent:v0.0.4
+    image: healthinfonetag/idagent:v0.0.6
     container_name: stargate-idagent
     profiles: ["keri-idagent"]
     restart: unless-stopped
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     depends_on:
       postgres:
         condition: service_healthy
@@ -752,23 +702,22 @@ services:
 
   mailauth:
     # renovate: datasource=docker depName=healthinfonetag/mailauth
-    image: healthinfonetag/mailauth:v0.0.10
+    image: healthinfonetag/mailauth:v0.0.17
     container_name: stargate-mailauth
     restart: unless-stopped
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     depends_on:
-      # NOT dashboard: the per-domain config fetch is async + non-fatal (falls back to
-      # POST /config), so waiting on dashboard:service_healthy (-> keycloak -> apisix)
-      # only widens the window where the fail-closed hook 451s inbound mail.
       vault-init:
         condition: service_completed_successfully
+      dashboard:
+        condition: service_healthy
+      policy:
+        condition: service_started
+      smimekeys-client:
+        condition: service_started
     environment:
       MAILAUTH_BIND_ADDR: "0.0.0.0:8080"
-      MAILAUTH_MAX_BODY_MB: "30"
+      MAILAUTH_MAX_BODY_MB: "50"
 
       # Vault (reads DKIM/ARC private keys per request)
       MAILAUTH_VAULT_ADDRESS: "http://vault:8200"
@@ -784,6 +733,12 @@ services:
       # Egress leg = the reinject listener port: sign/seal there, verify on ingress.
       # (authserv-id is NOT set here — it comes from the dashboard config hostname.)
       MAILAUTH_REINJECT_PORT: "10026"
+
+      MAILAUTH_HEADER_CHECK_ENABLED: "true"
+      MAILAUTH_HEADER_CHECK_POLICY: "headers/check"
+      MAILAUTH_POLICY_ADDR: "http://policy:8080"
+      MAILAUTH_SMIMEKEYS_ADDR: "http://smimekeys-client:8080"
+      MAILAUTH_HEADER_CHECK_STRIP: "true"
 
       RUST_LOG: "info"
     ports:
@@ -812,11 +767,7 @@ services:
     container_name: stargate-watcher
     profiles: ["keri-watcher"]
     restart: unless-stopped
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     volumes:
       - ${STARGATE_DATA_DIR:-/var/data}/vereign/keri/watcher.yml:/config/watcher.yml:ro
       - ${STARGATE_DATA_DIR:-/var/data}/watcher:/db
@@ -836,14 +787,10 @@ services:
 
   apisix:
     # renovate: datasource=docker depName=apache/apisix
-    image: apache/apisix:3.19.0-redhat
+    image: apache/apisix:3.21.0-redhat
     container_name: stargate-apisix
     restart: unless-stopped
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     depends_on:
       apisix-init:
         condition: service_completed_successfully
@@ -868,14 +815,10 @@ services:
 
   dashboard:
     # renovate: datasource=docker depName=healthinfonetag/dashboard
-    image: healthinfonetag/dashboard:v0.0.169
+    image: healthinfonetag/dashboard:v0.0.210
     container_name: stargate-dashboard
     restart: unless-stopped
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     depends_on:
       keycloak:
         condition: service_healthy
@@ -888,10 +831,16 @@ services:
       SHOW_DEV_PAGES: "${DASHBOARD_SHOW_DEV_PAGES:-false}"
       IS_ROOT: "false"
       HOSPITAL_DATA_CACHE_TTL_SECONDS: "21600"
-      CUSTOMER_DEVICE_DATA_CACHE_TTL_SECONDS: "21600"
+      CUSTOMER_DEVICE_DATA_CACHE_TTL_SECONDS: "1800"
+      CERTIFICATE_EXPIRING_SOON_PERIOD_SECONDS: "2592000"
+      CERTIFICATE_EXPIRING_CACHE_TTL_SECONDS: "1800"
 
       # Stargate deployment release tag (server-side; read at runtime).
       APP_VERSION: "${APP_VERSION:-unknown}"
+
+      # How this client stack is installed: this compose file is the VM
+      # (bootc) deployment, so ops-agent features (NTP, OS updates) are on.
+      CLIENT_DEPLOYMENT_TYPE: "vm"
 
       # Base URL used by the auth library to construct the OAuth redirect_uri.
       # Must match the URL the browser uses to reach the dashboard.
@@ -962,11 +911,7 @@ services:
     image: caddy:2.11.9-alpine
     container_name: stargate-caddy
     restart: unless-stopped
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     depends_on:
       keycloak:
         condition: service_healthy
@@ -991,14 +936,10 @@ services:
 
   node-exporter:
     # renovate: datasource=docker depName=prom/node-exporter
-    image: prom/node-exporter:v1.12.1
+    image: prom/node-exporter:v1.13.1
     container_name: stargate-node-exporter
     restart: unless-stopped
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     volumes:
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
@@ -1020,14 +961,10 @@ services:
   # Collects app versions from /liveness endpoints for node-exporter
   version-collector:
     # renovate: datasource=docker depName=alpine
-    image: alpine:3.24.4
+    image: alpine:3.25.0
     container_name: stargate-version-collector
     restart: unless-stopped
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     depends_on:
       - smimekeys-client
       - policy
@@ -1057,14 +994,10 @@ services:
 
   clamav:
     # renovate: datasource=docker depName=clamav/clamav
-    image: clamav/clamav:1.5.4
+    image: clamav/clamav:1.5.5
     container_name: stargate-clamav
     restart: unless-stopped
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     environment:
       # Start clamav-milter (disabled by default in this image).
       CLAMAV_NO_MILTERD: "false"
@@ -1092,11 +1025,7 @@ services:
     image: stalwartlabs/stalwart:v0.16.27
     container_name: stargate-stalwart
     restart: unless-stopped
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     depends_on:
       postgres:
         condition: service_healthy
@@ -1106,6 +1035,7 @@ services:
     volumes:
       - ./config/stalwart/config.json:/etc/stalwart/config.json:ro
       - ${STARGATE_DATA_DIR:-/var/data}/stalwart:/var/lib/stalwart
+    mem_limit: 2g
     ports:
       # :25 is the public MX listener (external SMTP traffic arrives here).
       # :10026 is the internal reinject port — mxengine reaches it via the
@@ -1128,15 +1058,11 @@ services:
       - autoheal=true
 
   stalwart-provision:
-    # renovate: datasource=docker depName=registry.vereign.io/svdh/verimesh-gateway-init
-    image: registry.vereign.io/svdh/verimesh-gateway-init:v0.0.1
+    # renovate: datasource=docker depName=healthinfonetag/gateway-init
+    image: healthinfonetag/gateway-init:v0.0.4
     container_name: stargate-stalwart-provision
     restart: "no"
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     depends_on:
       stalwart:
         condition: service_healthy
@@ -1160,14 +1086,10 @@ services:
 
   mtaconf:
     # renovate: datasource=docker depName=healthinfonetag/mtaconf
-    image: healthinfonetag/mtaconf:v0.0.13
+    image: healthinfonetag/mtaconf:v0.0.15
     container_name: stargate-mtaconf
     restart: unless-stopped
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     depends_on:
       stalwart-provision:
         condition: service_completed_successfully
@@ -1197,14 +1119,10 @@ services:
 
   loki:
     # renovate: datasource=docker depName=grafana/loki
-    image: grafana/loki:3.7.9
+    image: grafana/loki:3.7.11
     container_name: stargate-loki
     restart: unless-stopped
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     command: -config.file=/etc/loki/loki.yaml
     volumes:
       - ./config/loki/loki.yaml:/etc/loki/loki.yaml:ro
@@ -1224,14 +1142,10 @@ services:
 
   alloy:
     # renovate: datasource=docker depName=grafana/alloy
-    image: grafana/alloy:v1.21.3
+    image: grafana/alloy:v1.23.0
     container_name: stargate-alloy
     restart: unless-stopped
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     depends_on:
       loki:
         condition: service_started
@@ -1264,14 +1178,10 @@ services:
   # Automatically syncs policies when POLICY_SYNC_REPO_URL is configured
   policy-sync:
     # renovate: datasource=docker depName=healthinfonetag/policy-sync
-    image: healthinfonetag/policy-sync:v0.0.15
+    image: healthinfonetag/policy-sync:v0.0.16
     container_name: stargate-policy-sync
     restart: unless-stopped
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     depends_on:
       policy:
         condition: service_started
@@ -1295,14 +1205,10 @@ services:
   # Ops Agent - executes infrastructure commands (updates, restarts) from dashboard via NATS
   ops-agent:
     # renovate: datasource=docker depName=healthinfonetag/stargate-ops
-    image: healthinfonetag/stargate-ops:v0.0.13
+    image: healthinfonetag/stargate-ops:v0.0.18
     container_name: stargate-ops-agent
     restart: unless-stopped
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     pid: host
     privileged: true
     volumes:
@@ -1314,6 +1220,9 @@ services:
     environment:
       LOG_LEVEL: "info"
       OS_IMAGE: "docker.io/healthinfonetag/vm-bootc"
+      IRISAGENT_ADDR: "http://irisagent:8080"
+      ROOT_DOMAIN: "${DASHBOARD_ROOT_DOMAIN:-hin}"
+      FORCE_UPDATE_POLL_INTERVAL: "30m"
     networks:
       - stargate-network
     healthcheck:
@@ -1329,15 +1238,11 @@ services:
   # Access at: http://localhost:8090
   dozzle:
     # renovate: datasource=docker depName=amir20/dozzle
-    image: amir20/dozzle:v11.4.1
+    image: amir20/dozzle:v11.5.0
     container_name: stargate-dozzle
     restart: unless-stopped
     profiles: [dozzle]
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     environment:
       DOZZLE_FILTER: "name=stargate"
       DOZZLE_HOSTNAME: "${DEPLOYMENT_NAME:-stargate}"
@@ -1374,11 +1279,7 @@ services:
     container_name: stargate-oauth2-proxy
     restart: unless-stopped
     profiles: [dozzle]
-    logging:
-      driver: json-file
-      options:
-        max-size: "100m"
-        max-file: "5"
+    logging: *default-logging
     depends_on:
       keycloak:
         condition: service_healthy

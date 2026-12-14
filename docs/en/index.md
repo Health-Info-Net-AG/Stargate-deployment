@@ -123,6 +123,7 @@ The following items must be available or confirmed before the installation:
 | `443` | TCP | Used to manage the HIN Gateway through the web dashboard |
 | `8180` | TCP | Used by Keycloak to authenticate users for the HIN Gateway dashboard |
 | `8190` | TCP | Optional. Required for troubleshooting and viewing logs |
+| `161` | UDP | Optional. SNMP monitoring; allow it only from your monitoring servers, see [SNMP](Monitoring.md#snmp) |
 | `22` | TCP | Optional. Required for troubleshooting and modifying configuration |
 
 #### Outbound Network Access (server must reach)
@@ -132,12 +133,14 @@ The following items must be available or confirmed before the installation:
 | `registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com` | `443` | TCP | Docker Hub image registry |
 | `quay.io` | `443` | TCP | Container registry (Keycloak, oauth2-proxy) |
 | `github.com` | `443` | TCP | Policy repository (policy-sync) |
+| `release-assets.githubusercontent.com`, `objects.githubusercontent.com` | `443` | TCP | GitHub release downloads (`github.com` redirects here): Stalwart web admin bundle and spam-filter rules. Allow by hostname, the IP addresses change. If blocked, Stalwart waits 60 s for the download on every start and the Gateway may fail to start. |
+| `database.clamav.net` | `443` | TCP | ClamAV virus signature updates. Allow by hostname, the IP addresses change (Cloudflare). If blocked, ClamAV has no signature database and all mail through the Gateway is deferred (`451 4.3.5`). |
 | Your own Loki endpoint (e.g. loki.example.com) | `443` | TCP | Optional. Only needed if you provide your own Loki instance the stack should ship logs to (Alloy → Loki) |
-| Update Server of alpine, almalinux, etc. | `80` | TCP | Various Update servers - https://hub.docker.com/ |
+| Update Server of alpine, almalinux etc. | `80,443` | TCP | Various Update servers - https://hub.docker.com/ |
 | Destination mail servers | `25` | TCP | Outbound mail delivery via MX lookup, or delivery to the next MTA configured as the outbound server. |
 | Standard DNS queries and responses | `53` | UDP + TCP | DNS resolve |
 | `ntp.metas.ch` (default NTP server) | `123` | UDP | NTP synchronizes the clocks of computers, servers, network devices, and virtual machines with accurate time sources |
-| WireGuard peers (HIN network) | `19818` | UDP+TCP | WireGuard - encrypted tunnel for agent-to-agent communication <br> Currently, HIN Central Stargate uses the following IPv4 address: `185.98.123.16`. Under unlikely circumstances, it could use any of the IP addresses listed in the [Cloudscale ASN](https://www.ip2location.com/as59414). |
+| WireGuard peers (HIN network) | `19818` | UDP+TCP | WireGuard - encrypted tunnel for agent-to-agent communication <br> <details class="note"><summary>HIN Gateway Central Server</p></summary><p>Currently, HIN Gateway Central uses the following IPv4 address: `185.98.123.16`. Under unlikely circumstances, it could use any of the IP addresses listed in the [Cloudscale ASN](https://www.ip2location.com/as59414).</p></details> |
 | `witness-{1,2,3}.verify-mail.hin-infra.ch` | `443` | TCP | HIN KERI witness pool - required for agent identity verification (idagent / watcher) |
 | `app.hin.ch` | `443` | TCP | HIN member / mail-domain list (mxengine) |
 | `apisix.verify-mail.hin-infra.ch` | `443` | TCP | HIN gateway registration during onboarding (dashboard) |

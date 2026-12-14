@@ -41,11 +41,7 @@ Esempio:
 mail.example.ch.    A    128.140.117.200
 ```
 
-Se HIN Gateway ha un indirizzo IPv6, aggiungere anche un record AAAA:
-
-```plain
-mail.example.ch.    AAAA    2a01:4f8:c012:1234::1
-```
+Non aggiungere un record AAAA per questo nome host, anche se il server ha un indirizzo IPv6. HIN Gateway riceve la posta solo tramite IPv4. I server di posta esterni che provano prima IPv6 fallirebbero e dovrebbero ripiegare su IPv4.
 
 **Perché**: I server di posta esterni si connettono a questo nome host per consegnare le email. Senza il record A, il record MX sottostante non è risolvibile.
 
