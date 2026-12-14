@@ -932,7 +932,7 @@ services:
 
   node-exporter:
     # renovate: datasource=docker depName=prom/node-exporter
-    image: prom/node-exporter:v1.12.1
+    image: prom/node-exporter:v1.13.1
     container_name: stargate-node-exporter
     restart: unless-stopped
     logging: *default-logging
