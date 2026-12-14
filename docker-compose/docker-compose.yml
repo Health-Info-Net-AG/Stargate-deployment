@@ -1115,7 +1115,7 @@ services:
 
   loki:
     # renovate: datasource=docker depName=grafana/loki
-    image: grafana/loki:3.7.10
+    image: grafana/loki:3.7.11
     container_name: stargate-loki
     restart: unless-stopped
     logging: *default-logging
