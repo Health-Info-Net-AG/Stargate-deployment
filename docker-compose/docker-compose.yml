@@ -838,6 +838,10 @@ services:
       # Stargate deployment release tag (server-side; read at runtime).
       APP_VERSION: "${APP_VERSION:-unknown}"
 
+      # How this client stack is installed: this compose file is the VM
+      # (bootc) deployment, so ops-agent features (NTP, OS updates) are on.
+      CLIENT_DEPLOYMENT_TYPE: "vm"
+
       # Base URL used by the auth library to construct the OAuth redirect_uri.
       # Must match the URL the browser uses to reach the dashboard.
       NEXTAUTH_URL: "${DASHBOARD_PUBLIC_URL:-https://localhost}"
