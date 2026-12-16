@@ -1,3 +1,23 @@
+## v1.3.0
+
+*Veröffentlicht am 16. Dezember 2026.*
+
+Mit diesem Release erhalten Sie eine verbesserte Systemüberwachung und Protokollierung, eine bessere E-Mail-Kompatibilität sowie mehrere Verbesserungen bei Stabilität und Bedienbarkeit von HIN Gateway.
+
+### Neuerungen und Verbesserungen
+
+- **Systemprüfungen:** Systemprüfungen (Health Checks) können jetzt direkt im HIN Gateway Dashboard durchgeführt werden. Die Ergebnisse werden direkt im Dashboard angezeigt.
+- **Verbesserte Protokollierung:** Erweiterte Systemprotokolle bieten einen besseren Einblick in die Abläufe von HIN Gateway und erleichtern die Fehlerbehebung.
+- **Komponenten-Updates:** Zugrunde liegende Abhängigkeiten und Tools wurden aktualisiert, um die Stabilität und Zuverlässigkeit des Systems zu verbessern.
+
+### Fehlerbehebungen
+
+- **E-Mail-Kompatibilität:** Problem bei der Verarbeitung von E-Mails mit leerer Absenderadresse behoben. Dies verbessert die Kompatibilität mit lokal betriebenen E-Mail-Servern (On-Premises) und die Verarbeitung automatischer Antworten.
+- **Sichere E-Mail-Zustellung:** Problem bei S/MIME-verschlüsselten E-Mails an mehrere Empfänger innerhalb derselben Domain behoben.
+- **Zertifikatsverwaltung:** Filterung und Paginierung der Zertifikate im HIN Dashboard verbessert.
+- **Protokollierung:** Schweregrad der Protokolleinträge zu fehlenden Zertifikaten angepasst, um unnötige Fehlermeldungen zu vermeiden.
+
+
 ## v1.2.0
 
 *Veröffentlicht am 1. Dezember 2026.*
