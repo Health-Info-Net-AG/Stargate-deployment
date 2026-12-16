@@ -6,7 +6,7 @@ Mit diesem Release erhalten Sie eine verbesserte Systemüberwachung und Protokol
 
 ### Neuerungen und Verbesserungen
 
-- **Systemprüfungen:** Systemprüfungen (Health Checks) können jetzt direkt im HIN Gateway Dashboard durchgeführt werden. Die Ergebnisse werden in der Oberfläche angezeigt.
+- **Systemprüfungen:** Systemprüfungen (Health Checks) können jetzt direkt im HIN Gateway Dashboard durchgeführt werden. Die Ergebnisse werden direkt im Dashboard angezeigt.
 - **Verbesserte Protokollierung:** Erweiterte Systemprotokolle bieten einen besseren Einblick in die Abläufe von HIN Gateway und erleichtern die Fehlerbehebung.
 - **Komponenten-Updates:** Zugrunde liegende Abhängigkeiten und Tools wurden aktualisiert, um die Stabilität und Zuverlässigkeit des Systems zu verbessern.
 
