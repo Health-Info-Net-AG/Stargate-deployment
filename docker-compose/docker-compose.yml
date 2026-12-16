@@ -409,7 +409,7 @@ services:
 
   policy:
     # renovate: datasource=docker depName=healthinfonetag/policy
-    image: healthinfonetag/policy:v0.0.16
+    image: healthinfonetag/policy:v0.0.17
     container_name: stargate-policy
     restart: unless-stopped
     logging: *default-logging
@@ -530,7 +530,7 @@ services:
 
   mxengine:
     # renovate: datasource=docker depName=healthinfonetag/mxengine
-    image: healthinfonetag/mxengine:v0.0.67
+    image: healthinfonetag/mxengine:v0.0.68
     container_name: stargate-mxengine
     restart: unless-stopped
     logging: *default-logging
@@ -1178,7 +1178,7 @@ services:
   # Automatically syncs policies when POLICY_SYNC_REPO_URL is configured
   policy-sync:
     # renovate: datasource=docker depName=healthinfonetag/policy-sync
-    image: healthinfonetag/policy-sync:v0.0.16
+    image: healthinfonetag/policy-sync:v0.0.17
     container_name: stargate-policy-sync
     restart: unless-stopped
     logging: *default-logging
