@@ -1,3 +1,23 @@
+## v1.3.0
+
+*Publiée le 16 décembre 2026.*
+
+Cette version améliore la surveillance du système, la journalisation et la compatibilité des e-mails, et apporte plusieurs améliorations de la stabilité et de l'ergonomie de HIN Gateway.
+
+### Nouveautés et améliorations
+
+- **Contrôles de l'état du système:** les contrôles de l'état du système peuvent désormais être effectués directement depuis le tableau de bord HIN Gateway, et leurs résultats s'affichent dans l'interface.
+- **Journalisation améliorée:** des journaux système enrichis offrent une meilleure visibilité sur le fonctionnement de HIN Gateway et facilitent le dépannage.
+- **Mises à jour des composants:** mise à jour des dépendances et outils sous-jacents afin d'améliorer la stabilité et la fiabilité du système.
+
+### Corrections
+
+- **Compatibilité des e-mails:** correction d'un problème qui affectait le traitement des e-mails dont l'adresse d'expéditeur est vide. La compatibilité avec les serveurs de messagerie sur site et le traitement des réponses automatiques s'en trouvent améliorés.
+- **Envoi sécurisé des e-mails:** correction d'un problème touchant les e-mails chiffrés S/MIME envoyés à plusieurs destinataires d'un même domaine.
+- **Gestion des certificats:** amélioration du filtrage et de la pagination des certificats dans le tableau de bord HIN.
+- **Journalisation:** ajustement du niveau de gravité des entrées de journal relatives aux certificats manquants afin de réduire les messages d'erreur inutiles.
+
+
 ## v1.2.0
 
 *Publiée le 1er décembre 2026.*

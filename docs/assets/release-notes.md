@@ -1,21 +1,20 @@
 ## v1.3.0
 
-*Released on 16 December 2026.*
+v1.3.0
+Released on 16 December 2026.
 
-This release improves system monitoring, logging and email compatibility, along with several stability and usability improvements to HIN Gateway.
+With this release you'll get improved system monitoring, logging and email compatibility, plus several stability and usability improvements to HIN Gateway.
 
 ### What's new and improved
-
-- **System health checks:** System health checks can now be performed directly from the HIN Gateway Dashboard, with results displayed in the interface.
-- **Improved logging:** Enhanced system logs provide better visibility into gateway operations and simplify troubleshooting.
-- **Component updates:** Updated underlying dependencies and tools to improve system stability and reliability.
+* **System health checks:** can now be performed directly from the HIN Gateway Dashboard, with results displayed in the interface.
+* **Improved logging:** Enhanced system logs provide better visibility into gateway operations and simplify troubleshooting.
+* **Component updates:** Updated underlying dependencies and tools to improve system stability and reliability.
 
 ### Fixes
-
-- **Email compatibility:** Fixed an issue affecting the processing of emails with an empty sender address, improving compatibility with on-premises email servers and automatic replies.
-- **Secure email delivery:** Fixed an issue affecting S/MIME-encrypted emails sent to multiple recipients within the same domain.
-- **Certificate management:** Improved certificate filtering and pagination in the dashboard.
-- **Logging:** Adjusted logging severity for missing certificates to reduce unnecessary error messages.
+*  **Email compatibility:** Fixed an issue that affected the processing of emails with an empty sender address. This means better compatibility with on-premises email servers and handling of automatic replies.
+* **Secure email delivery:** Fixed an issue affecting S/MIME-encrypted emails sent to multiple recipients within the same domain.
+* **Certificate management:** Improved certificate filtering and pagination in the HIN Dashboard.
+* **Logging:** Adjusted logging severity for missing certificates to reduce unnecessary error messages.
 
 ## v1.2.0
 
@@ -26,7 +25,7 @@ This release introduces new domain and certificate management capabilities, sche
 ### What's new and improved
 
 - **Domain management:** Domains can now be removed directly from the HIN Gateway Dashboard.
-- **Certificate management:** Domain certificates can now be renewed, revoked and reissued directly from the dashboard.
+- **Certificate management:** Domain certificates can now be renewed, revoked and reissued directly from the Dashboard.
 - **Scheduled updates:** Software updates can now be scheduled through the HIN Gateway Dashboard.
 - **Larger attachments:** Emails with attachments up to a total of 25 MB can now be sent through HIN Gateway.
 - **Improved security:** Additional certificate validation helps ensure secure email communication.
