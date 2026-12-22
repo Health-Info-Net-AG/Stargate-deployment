@@ -562,7 +562,7 @@ Under the **Domains** menu, for each available domain you can configure specific
 Additional actions:
 
 - Add additional domains by clicking "Add domain", if required.
-    - If domain is not not HIN secured, it will appear in the `Domains` list as Type: Routed - which mean it can be managed only locally
+    - If domain is not HIN secured, it will appear in the `Domains` list as Type: Routed - which means it can be managed only locally
 
 !!! note
     Ensure that all relay host and domain configurations are correct before proceeding.
