@@ -126,7 +126,7 @@ Les éléments suivants doivent être disponibles ou confirmés avant l'installa
     1. Le HIN Gateway utilise ce port pour obtenir les certificats de ses pairs auprès de l'autorité de certification HIN.
     2. Il utilise ce port pour établir un tunnel sécurisé vers d'autres passerelles HIN, par lequel s'effectue l'échange sécurisé de données (par exemple, le trafic de messagerie).
 
-!!! tip "Exportation de la clé privée" - Applicable uniquement en cas de migration
+!!! tip "Exportation de la clé privée - Applicable uniquement en cas de migration"
     Si vous travaillez sur un ordinateur Windows ayant accès à la machine virtuelle Mail Gateway via le port 22, nous pouvons vous aider, pendant l'appel, à activer l'exportation de la clé privée depuis la MGW.
 
     Si vous n'avez pas accès à un tel ordinateur, veuillez contacter le support HIN par e-mail ou par téléphone (**support@hin.ch** / **0848 830 740**) afin que nous puissions vous aider à établir une connexion d'assistance via **System Administration -> Support Connection -> Connect**.
@@ -135,7 +135,7 @@ Les éléments suivants doivent être disponibles ou confirmés avant l'installa
 
 ![Responsibility Customer](https://img.shields.io/badge/Responsibility-Customer-success)
 
-!!! info Applicable uniquement en cas de migration
+!!! info "Applicable uniquement en cas de migration"
     Cette étape s'applique uniquement aux migrations à domaine unique et à domaines multiples
 
 Envoyez des e-mails de test aux destinataires suivants, en utilisant des boîtes aux lettres auxquelles vous avez accès afin de pouvoir vérifier que la remise a été effectuée avec succès:
@@ -163,7 +163,7 @@ Vérifiez que tous les e-mails de test ont bien été remis et que l'objet, le c
 
 ![Responsibility Customer](https://img.shields.io/badge/Responsibility-Customer-success)
 
-!!! info Applicable uniquement en cas de migration
+!!! info "Applicable uniquement en cas de migration"
     Cette étape s'applique uniquement aux migrations à domaine unique et à domaines multiples
 
 Effectuez une sauvegarde de l'appliance MGW existante et assurez-vous que la machine virtuelle soit conservée jusqu'à ce que la migration soit terminée avec succès et officiellement acceptée. Pour plus d'informations, consultez l'"Annexe 1 - Sauvegarde et restauration des paramètres de l'appliance".
@@ -184,7 +184,7 @@ Effectuez une sauvegarde de l'appliance MGW existante et assurez-vous que la mac
 :heavy_plus_sign:
 ![Responsibility HIN](https://img.shields.io/badge/Responsibility-HIN-orange)
 
-!!! info Applicable uniquement en cas de migration
+!!! info "Applicable uniquement en cas de migration"
     Cette étape s'applique uniquement aux migrations à domaine unique et à domaines multiples
 
     Pour une migration à domaines multiples, effectuez l'opération pour chaque domaine
@@ -213,7 +213,7 @@ Si vous souhaitez poursuivre l'installation par vous-même, veuillez contacter l
 
 ![Responsibility Customer](https://img.shields.io/badge/Responsibility-Customer-success)
 
-!!! info Applicable uniquement en cas de migration
+!!! info "Applicable uniquement en cas de migration"
     Cette étape s'applique uniquement aux migrations à domaine unique et à domaines multiples
 
 **Scénario de retour en arrière** - si une restauration est nécessaire:
@@ -227,7 +227,7 @@ Si vous souhaitez poursuivre l'installation par vous-même, veuillez contacter l
 
 ![Responsibility Customer](https://img.shields.io/badge/Responsibility-Customer-success)
 
-!!! info Applicable uniquement en cas de migration
+!!! info "Applicable uniquement en cas de migration"
     Cette étape s'applique uniquement aux migrations à domaine unique et à domaines multiples
 
 Arrêtez la machine virtuelle MGW existante.
@@ -452,7 +452,7 @@ Complétez votre profil de compte en saisissant votre prénom et votre nom. L'ad
 
 ![Responsibility Customer](https://img.shields.io/badge/Responsibility-Customer-success)
 
-!!! info Note sur la migration à domaines multiples
+!!! info "Note sur la migration à domaines multiples"
     Pour une migration à domaines multiples, effectuez l'opération pour chaque domaine que vous activez à ce moment-là.
 
 Sur cet écran, configurez vos paramètres initiaux:
@@ -510,7 +510,7 @@ Vous serez connecté au tableau de bord du HIN Gateway sur la page `Domains`
 
 #### Page Domains
 
-!!! info Note sur la migration à domaines multiples
+!!! info "Note sur la migration à domaines multiples"
     Pour une migration à domaines multiples, effectuez l'opération pour chaque domaine actif.
 
 Dans le menu **Domains**, pour chaque domaine disponible, vous pouvez configurer une route de transport spécifique:
@@ -585,7 +585,7 @@ Les paramètres suivants sont disponibles dans le menu `Settings`:
 
 ![Responsibility Customer](https://img.shields.io/badge/Responsibility-Customer-success)
 
-!!! info Note sur la configuration à domaines multiples
+!!! info "Note sur la configuration à domaines multiples"
     Pour une configuration à domaines multiples, effectuez l'opération pour chaque domaine actif.
 
 Cliquez sur **"Domains"** -> "Select domain", puis sélectionnez **"Whitelist headers"**.
@@ -636,7 +636,7 @@ Voir [Intégration à Exchange](Exchange-integration.md) pour obtenir des instru
 
 #### Page Domains
 
-!!! info Note sur la migration à domaines multiples
+!!! info "Note sur la migration à domaines multiples"
     Pour une migration à domaines multiples, effectuez l'opération pour chaque domaine actif.
 
 Dans le menu **Domains**, pour chaque domaine disponible, vous pouvez configurer une route de transport spécifique:
@@ -742,7 +742,7 @@ Veuillez vous assurer que les identifiants de la machine virtuelle qui vous ont 
 
 ![Responsibility Customer](https://img.shields.io/badge/Responsibility-Customer-success)
 
-!!! info Applicable uniquement en cas de migration
+!!! info "Applicable uniquement en cas de migration"
     Cette étape s'applique uniquement aux migrations à domaine unique et à domaines multiples
 
 !!! warning
@@ -762,7 +762,7 @@ Veuillez vous assurer que les identifiants de la machine virtuelle qui vous ont 
 
 ## Annexe 1 - Sauvegarde et restauration des paramètres de l'appliance
 
-!!! info Applicable uniquement en cas de migration
+!!! info "Applicable uniquement en cas de migration"
     Cette étape s'applique uniquement aux migrations à domaine unique et à domaines multiples
 
 ![Responsibility Customer](https://img.shields.io/badge/Responsibility-Customer-success)

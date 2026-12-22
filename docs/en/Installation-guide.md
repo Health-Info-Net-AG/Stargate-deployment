@@ -1,12 +1,11 @@
 # HIN Gateway – Technical Guide for New Installation and Migration
 
-## Introduction
+## About HIN Gateway
 
 This is a comprehensive guide to the technical installation of, and migration to, the new HIN Gateway (“HIN Gateway Appliance”).  
+The HIN Gateway is a secure email gateway solution that enables trusted, encrypted, and policy-driven communication within the HIN Trust Circle. It acts as a central intermediary between internal email infrastructures and external communication partners, ensuring that email traffic is transmitted securely, complies with the organizations policies, and meets HIN’s security standards.
 
 The guide is intended for HIN customers, IT administrators, and system engineers who are responsible for deploying and configuring the new HIN Gateway and, where applicable, migrating from the existing Mail Gateway (MGW) to the new solution.
-
-The HIN Gateway is a secure email gateway solution that enables trusted, encrypted, and policy-driven communication within the HIN Trust Circle. It acts as a central intermediary between internal email infrastructures and external communication partners, ensuring that email traffic is transmitted securely, complies with the organizations policies, and meets HIN’s security standards.
 
 ## Overview of the mail flow
 
@@ -85,17 +84,17 @@ The structured, step-by-step procedure described in this document covers both ne
 
 ![Responsibility Customer](https://img.shields.io/badge/Responsibility-Customer-success)
 
-Please ensure that all necessary preparatory steps have been completed before the HIN Gateway migration activities begin.
+Ensure that all necessary preparatory steps have been completed before starting the HIN Gateway migration.
 
 The following items must be available or confirmed before the installation:
 
-- **Credentials will be delivered to you by HIN**
+- **Credentials delivered to you by HIN**
     - VM credential
     - Keycloak credential
     - Activation code
 
 - **Export of private key**
-    **Note:** Applicable only for migration case
+    **Note:** Applicable only for migration case.
     - If you are working on a Windows machine that has access to the Mail Gateway VM via port 22, we can support you during the call in enabling the private key export from the MGW.
     - If you do not have access to such a machine, please contact HIN Support by email or phone (<support@hin.ch> / 0848 830 740) to help you establish a support connection via System Administration → Support Connection → Connect.
 - **Download latest** version of [VM image](vm/VM-Catalog.md)
@@ -126,7 +125,7 @@ The following items must be available or confirmed before the installation:
     1. The HIN Gateway uses this port to obtain peer certificates from the HIN CA.
     2. It uses this port to establish a secure tunnel to other HIN Gateways, through which secure data exchange (e.g. email traffic) takes place.
 
-!!! tip "Private key export" - Applicable only for migration case
+!!! tip "Private key export - Applicable only for migration"
     If you are working on a Windows machine that has access to the Mail Gateway VM via port 22, we can support you during the call in enabling the private key export from the MGW.
 
     If you do not have access to such a machine, please contact HIN Support by email or phone (**support@hin.ch** / **0848 830 740**) to help you establish a support connection via **System Administration → Support Connection → Connect**.
@@ -135,7 +134,7 @@ The following items must be available or confirmed before the installation:
 
 ![Responsibility Customer](https://img.shields.io/badge/Responsibility-Customer-success)
 
-!!! info Applicable for migration case
+!!! info "Applicable for migration"
     This step applies only for single and multi domain migrations
 
 Send test emails to the following recipients, using mailboxes to which you have access so that successful delivery can be verified:
@@ -166,7 +165,7 @@ Verify that all test emails are delivered successfully and that the subject, mes
 
 ![Responsibility Customer](https://img.shields.io/badge/Responsibility-Customer-success)
 
-!!! info Applicable for migration case
+!!! info "Applicable for migration case"
     This step applies only for single and multi domain migrations
 
 Create a backup of the existing MGW appliance and ensure that the VM is retained until the migration has been successfully completed and formally accepted. For more information, see "Annex 1 - Backing up and restoring the appliance settings".
@@ -187,10 +186,8 @@ Create a backup of the existing MGW appliance and ensure that the VM is retained
 :heavy_plus_sign:
 ![Responsibility HIN](https://img.shields.io/badge/Responsibility-HIN-orange)
 
-!!! info Applicable for migration case
-    This step applies only for single and multi domain migrations
-
-    For multi-domain migration perform the operation for each domain
+!!! info "Applicable for migration case"
+    This step applies only for single and multi domain migrations. For multi-domain migration perform the operation for each domain.
     
 
 !!! warning "HIN assistance required"
@@ -217,7 +214,7 @@ If you would like to continue the installation on your own, please contact HIN S
 
 ![Responsibility Customer](https://img.shields.io/badge/Responsibility-Customer-success)
 
-!!! info Applicable for migration case
+!!! info "Applicable for migration case"
     This step applies only for single and multi domain migrations
 
 **Rollback scenario** - if a rollback is required:
@@ -231,7 +228,7 @@ If you would like to continue the installation on your own, please contact HIN S
 
 ![Responsibility Customer](https://img.shields.io/badge/Responsibility-Customer-success)
 
-!!! info Applicable for migration case
+!!! info "Applicable for migration case"
     This step applies only for single and multi domain migrations
 
 Shut down the existing MGW VM.
@@ -358,7 +355,7 @@ Add an IP address on Linux:
 
 ![Responsibility Customer](https://img.shields.io/badge/Responsibility-Customer-success)
 
-Open a browser and enteć the IP address configured for the VM. You should see the initial setup screen.
+Open a browser and enter the IP address configured for the VM. You should see the initial setup screen.
 
 ```plain
 https://<VM IP address>
@@ -403,7 +400,7 @@ Confirm that the values are correct and click "Next".
 
 ![Responsibility Customer](https://img.shields.io/badge/Responsibility-Customer-success)
 
-The system will now establish the secure mesh network connection. This step connects the HIN Gateway to the mesh network and synchronies certificates.
+The system will now establish the secure mesh network connection. This step connects the HIN Gateway to the mesh network and synchronizes certificates.
 
 Wait until the process completes. The status indicators will show "Up" when the connection is successfully established. Click "Finish".
 
@@ -457,7 +454,7 @@ Complete your account profile by entering your first name and last name. The ema
 
 ![Responsibility Customer](https://img.shields.io/badge/Responsibility-Customer-success)
 
-!!! info Multi-domain migration note
+!!! info "Multi-domain migration note"
     For multi-domain migration perform the operation for each domain domain you are activating at that moment.
 
 On this screen, configure your initial settings:
@@ -466,7 +463,7 @@ On this screen, configure your initial settings:
 - Select which trusted domain(s) should be **Enabled** to obtain peer certificates from the HIN Certification Authority (HIN CA).
 - Indicate for which domain(s) the `sec.<domain>` prefix is already configured ("Use sec-prefix").
 
-    !!! note "Why is the \"Use sec-prefix\" option grayed out?"
+    !!! note "Why is the 'Use sec-prefix' option grayed out?"
         The system checks DNS for an MX record on `sec.<domain>`. If no MX record can be found for `sec.<domain>`, the **Use sec-prefix** option is grayed out and cannot be selected for that domain. If you expect the prefix to be available, check that the MX record for `sec.<domain>` exists in your DNS and has propagated, then reload the page.
 
 ??? tip "How to check if my domain is set up with a Security Prefix?"
@@ -517,7 +514,7 @@ You will be logged at the HIN gateway dashboard at `Domains` page
 
 #### Domains page
 
-!!! info Multi-domain migration note
+!!! info "Multi-domain migration note"
     For multi-domain migration perform the operation for each active domain.
 
 Under the **Domains** menu, for each available domain you can configure specific transport route:
@@ -565,7 +562,7 @@ Under the **Domains** menu, for each available domain you can configure specific
 Additional actions:
 
 - Add additional domains by clicking "Add domain", if required.
-    - if domain is not not HIN secured, it will appear in the `Domains` list as Type: Routed - which mean it can be managed only locally
+    - If domain is not not HIN secured, it will appear in the `Domains` list as Type: Routed - which mean it can be managed only locally
 
 !!! note
     Ensure that all relay host and domain configurations are correct before proceeding.
@@ -592,7 +589,7 @@ The following settings are available `Settings` menu:
 
 ![Responsibility Customer](https://img.shields.io/badge/Responsibility-Customer-success)
 
-!!! info Multi-domain note
+!!! info "Multi-domain note"
     For multi-domain perform the operation for each active domain.
 
 Click **"Domains"** -> "Select domain", then select **"Whitelist headers"**.
@@ -643,7 +640,7 @@ See [Exchange Integration](Exchange-integration.md) for detailed instructions.
 
 #### Domains page
 
-!!! info Multi-domain migration note
+!!! info "Multi-domain migration note"
     For multi-domain migration perform the operation for each active domain.
 
 Under the **Domains** menu, for each available domain you can configure specific transport route:
@@ -693,8 +690,8 @@ The following settings are available `Settings` menu:
 | --------- | ------------- |
 | **Mail server host name** | The FQDN of this mail gateway instance (e.g. `mail.example.com`). |
 | **Mail server IP addresses** | The public IP address(es) of this server. Add additional IPs if the server is reachable on multiple addresses. |
-| **DNS server** | DNS of the host which will be used to resolve MX and other DNS records. Please make sure that the entered DNS server is reachable from the HIN Gateway VM. |
-| **Default inbound relay** | The default SMTP relay that receives inbound mail for the selected domain. You can define routing rules based on the sender's domain (any external domain) to control where incoming messages are delivered. Its fallback to for all domains. |
+| **DNS server** | DNS of the host which will be used to resolve MX and other DNS records. Make sure that the entered DNS server is reachable from the HIN Gateway VM. |
+| **Default inbound relay** | The default SMTP relay that receives inbound mail for the selected domain. You can define routing rules based on the sender's domain (any external domain) to control where incoming messages are delivered. Used as the fallback for all domains. |
 | **Default outbound relay** | The default SMTP relay for outbound mail. After the gateway processes a message, it forwards it to this server as the next hop. Its fallback to for all domains |
 
 <br> ![domain-relay-host](assets/installation-guide/step14-mail-transport2.png){ style="position:relative;left:50%;transform:translate(-50%,0%);" }
@@ -710,13 +707,13 @@ The following settings are available `Settings` menu:
 - Verify that the HIN Gateway can send emails to recipients inside the HIN Community via WireGuard.
 - Send an email from the HIN Community to an external email address (for example, Bluewin, Gmail, Yahoo, or GMX) with (confidential) included in the subject line, and verify that it is delivered successfully.
 
-!!! warning "(Confidential) messages outside of HIN cmmmunity"
+!!! warning "(Confidential) messages outside of HIN community"
     During the test and validation, if you use Outlook to send confidential emails outside the HIN community using one of the following methods: 
     * Using a specific email template 
     * Using the Key Lock symbol
 
-    Please follow the instructions below: 
-    * If you are using a specific email template, please ensure that the template is updated so that secure emails are processed correctly through the HIN Gateway. 
+    Follow the instructions below: 
+    * If you are using a specific email template, ensure that the template is updated so that secure emails are processed correctly through the HIN Gateway. 
     * If you are using the Key Lock symbol, please temporarily use “(Confidential)” in the subject field instead.
 
     HIN is currently developing support for the Outlook integration. This functionality is planned to be made available in a future release.
@@ -750,7 +747,7 @@ Please make sure that the VM credentials which were provided to you initially ar
 
 ![Responsibility Customer](https://img.shields.io/badge/Responsibility-Customer-success)
 
-!!! info Applicable for migration case
+!!! info "Applicable for migration case"
     This step applies only for single and multi domain migrations
 
 !!! warning
@@ -770,7 +767,7 @@ Please make sure that the VM credentials which were provided to you initially ar
 
 ## Annex 1 - Backing up and restoring the appliance settings
 
-!!! info Applicable for migration case
+!!! info "Applicable for migration case"
     This step applies only for single and multi domain migrations
 
 ![Responsibility Customer](https://img.shields.io/badge/Responsibility-Customer-success)

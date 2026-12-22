@@ -126,7 +126,7 @@ I seguenti elementi devono essere disponibili o confermati prima dell'installazi
     1. L'HIN Gateway utilizza questa porta per ottenere certificati peer dalla CA HIN.
     2. Utilizza questa porta per stabilire un tunnel sicuro verso altri HIN Gateway, attraverso il quale avviene lo scambio sicuro di dati (es. traffico email).
 
-!!! tip "Esportazione della chiave privata" - Applicabile solo in caso di migrazione
+!!! tip "Esportazione della chiave privata - Applicabile solo in caso di migrazione"
     Se stai lavorando su una macchina Windows che ha accesso alla VM del Mail Gateway tramite la porta 22, possiamo supportarti durante la chiamata nell'abilitare l'esportazione della chiave privata dal MGW.
 
     Se non hai accesso a tale macchina, contatta il Supporto HIN via email o telefono (**support@hin.ch** / **0848 830 740**) per aiutarti a stabilire una connessione di supporto tramite **Amministrazione sistema → Connessione di supporto → Connetti**.
@@ -135,7 +135,7 @@ I seguenti elementi devono essere disponibili o confermati prima dell'installazi
 
 ![Responsabilità Cliente](https://img.shields.io/badge/Responsabilita-Cliente-success)
 
-!!! info Applicabile solo in caso di migrazione
+!!! info "Applicabile solo in caso di migrazione"
     Questo passaggio si applica solo alle migrazioni a dominio singolo e multiplo
 
 Invia email di test ai seguenti destinatari, utilizzando cassette postali a cui hai accesso in modo da poter verificare che la consegna avvenga con successo:
@@ -163,7 +163,7 @@ Verifica che tutte le email di test vengano consegnate con successo e che oggett
 
 ![Responsabilità Cliente](https://img.shields.io/badge/Responsabilita-Cliente-success)
 
-!!! info Applicabile solo in caso di migrazione
+!!! info "Applicabile solo in caso di migrazione"
     Questo passaggio si applica solo alle migrazioni a dominio singolo e multiplo
 
 Crea un backup dell'appliance MGW esistente e assicurati che la VM venga conservata fino al completamento e all'accettazione formale della migrazione. Per maggiori informazioni, vedere "Allegato 1 - Backup e ripristino delle impostazioni dell'appliance".
@@ -184,7 +184,7 @@ Crea un backup dell'appliance MGW esistente e assicurati che la VM venga conserv
 :heavy_plus_sign:
 ![Responsabilità HIN](https://img.shields.io/badge/Responsabilita-HIN-orange)
 
-!!! info Applicabile solo in caso di migrazione
+!!! info "Applicabile solo in caso di migrazione"
     Questo passaggio si applica solo alle migrazioni a dominio singolo e multiplo
 
     Per le migrazioni multi-dominio, esegui l'operazione per ciascun dominio
@@ -213,7 +213,7 @@ Se desideri continuare l'installazione autonomamente, contatta il Supporto HIN p
 
 ![Responsabilità Cliente](https://img.shields.io/badge/Responsabilita-Cliente-success)
 
-!!! info Applicabile solo in caso di migrazione
+!!! info "Applicabile solo in caso di migrazione"
     Questo passaggio si applica solo alle migrazioni a dominio singolo e multiplo
 
 **Scenario di rollback** - se è richiesto un rollback:
@@ -227,7 +227,7 @@ Se desideri continuare l'installazione autonomamente, contatta il Supporto HIN p
 
 ![Responsabilità Cliente](https://img.shields.io/badge/Responsabilita-Cliente-success)
 
-!!! info Applicabile solo in caso di migrazione
+!!! info "Applicabile solo in caso di migrazione"
     Questo passaggio si applica solo alle migrazioni a dominio singolo e multiplo
 
 Spegni il MGW VM esistente.
@@ -452,7 +452,7 @@ Completa il tuo profilo account inserendo nome e cognome. L'indirizzo email è p
 
 ![Responsabilità Cliente](https://img.shields.io/badge/Responsabilita-Cliente-success)
 
-!!! info Nota sulla migrazione multi-dominio
+!!! info "Nota sulla migrazione multi-dominio"
     Per le migrazioni multi-dominio, esegui l'operazione per ogni dominio che stai attivando in quel momento.
 
 In questa schermata, configura le tue impostazioni iniziali:
@@ -510,7 +510,7 @@ Accederai alla dashboard dell'HIN Gateway nella pagina `Domains`
 
 #### Pagina Domains
 
-!!! info Nota sulla migrazione multi-dominio
+!!! info "Nota sulla migrazione multi-dominio"
     Per le migrazioni multi-dominio, esegui l'operazione per ogni dominio attivo.
 
 Nel menu **Domains**, per ogni dominio disponibile puoi configurare una rotta di trasporto specifica:
@@ -585,7 +585,7 @@ Nel menu `Settings` sono disponibili le seguenti impostazioni:
 
 ![Responsabilità Cliente](https://img.shields.io/badge/Responsabilita-Cliente-success)
 
-!!! info Nota multi-dominio
+!!! info "Nota multi-dominio"
     Per il multi-dominio, esegui l'operazione per ogni dominio attivo.
 
 Fai clic su **"Domains"** -> "Seleziona dominio", quindi seleziona **"Whitelist headers"**.
@@ -636,7 +636,7 @@ Consulta [Integrazione con Exchange](Exchange-integration.md) per istruzioni det
 
 #### Pagina Domains
 
-!!! info Nota sulla migrazione multi-dominio
+!!! info "Nota sulla migrazione multi-dominio"
     Per le migrazioni multi-dominio, esegui l'operazione per ogni dominio attivo.
 
 Nel menu **Domains**, per ogni dominio disponibile puoi configurare una rotta di trasporto specifica:
@@ -742,7 +742,7 @@ Assicurati che le credenziali della VM che ti sono state fornite inizialmente ve
 
 ![Responsabilità Cliente](https://img.shields.io/badge/Responsabilita-Cliente-success)
 
-!!! info Applicabile solo in caso di migrazione
+!!! info "Applicabile solo in caso di migrazione"
     Questo passaggio si applica solo alle migrazioni a dominio singolo e multiplo
 
 !!! warning
@@ -762,7 +762,7 @@ Assicurati che le credenziali della VM che ti sono state fornite inizialmente ve
 
 ## Allegato 1 - Backup e ripristino delle impostazioni dell'appliance
 
-!!! info Applicabile solo in caso di migrazione
+!!! info "Applicabile solo in caso di migrazione"
     Questo passaggio si applica solo alle migrazioni a dominio singolo e multiplo
 
 ![Responsabilità Cliente](https://img.shields.io/badge/Responsabilita-Cliente-success)

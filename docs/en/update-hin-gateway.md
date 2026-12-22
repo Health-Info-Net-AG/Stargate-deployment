@@ -5,7 +5,7 @@ This document explains:
 * How to update a HIN Gateway instance to a newer version.
 * How to roll back to a previous version.
 
-!!! warning Applicable versions
+!!! warning "Applicable versions"
     This procedure applies only to versions 0.6.x and later.
 
 ## How to Update

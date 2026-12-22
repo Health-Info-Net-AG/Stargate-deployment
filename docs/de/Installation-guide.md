@@ -126,7 +126,7 @@ Die folgenden Punkte müssen vor der Installation verfügbar sein oder bestätig
     1. Das HIN Gateway nutzt diesen Port, um Peer-Zertifikate von der HIN CA zu beziehen.
     2. Es nutzt diesen Port, um einen sicheren Tunnel zu anderen HIN Gateways aufzubauen, über den der sichere Datenaustausch (z.B. E-Mail-Verkehr) stattfindet.
 
-!!! tip "Export des privaten Schlüssels" - Gilt nur für Migrationsfälle
+!!! tip "Export des privaten Schlüssels - Gilt nur für Migrationsfälle"
     Falls Sie an einem Windows-Rechner arbeiten, der über Port 22 Zugriff auf die Mail Gateway-VM hat, können wir Sie während des Anrufs unterstützen, um den Export des privaten Schlüssels vom MGW zu aktivieren.
 
     Falls Sie keinen Zugriff auf einen solchen Rechner haben, wenden Sie sich bitte an den HIN Support per E-Mail oder Telefon (**support@hin.ch** / **0848 830 740**), um eine Support-Verbindung über **Systemverwaltung → Support-Verbindung → Verbinden** herzustellen.
@@ -135,7 +135,7 @@ Die folgenden Punkte müssen vor der Installation verfügbar sein oder bestätig
 
 ![Verantwortlichkeit Kunde](https://img.shields.io/badge/Verantwortlichkeit-Kunde-success)
 
-!!! info Gilt nur für Migrationsfälle
+!!! info "Gilt nur für Migrationsfälle"
     Dieser Schritt gilt nur für Einzel- und Multi-Domain-Migrationen
 
 Senden Sie Test-E-Mails an die folgenden Empfänger und verwenden Sie dabei Postfächer, auf die Sie Zugriff haben, damit die erfolgreiche Zustellung überprüft werden kann:
@@ -163,7 +163,7 @@ Testen Sie den E-Mail-Fluss in beide Richtungen:
 
 ![Verantwortlichkeit Kunde](https://img.shields.io/badge/Verantwortlichkeit-Kunde-success)
 
-!!! info Gilt nur für Migrationsfälle
+!!! info "Gilt nur für Migrationsfälle"
     Dieser Schritt gilt nur für Einzel- und Multi-Domain-Migrationen
 
 Erstellen Sie ein Backup der bestehenden MGW-Appliance und stellen Sie sicher, dass die VM so lange bestehen bleibt, bis die Migration erfolgreich abgeschlossen und formell abgenommen wurde. Weitere Informationen finden Sie unter "Anhang 1 - Sichern und Wiederherstellen der Appliance-Einstellungen".
@@ -184,7 +184,7 @@ Erstellen Sie ein Backup der bestehenden MGW-Appliance und stellen Sie sicher, d
 :heavy_plus_sign:
 ![Verantwortlichkeit HIN](https://img.shields.io/badge/Verantwortlichkeit-HIN-orange)
 
-!!! info Gilt nur für Migrationsfälle
+!!! info "Gilt nur für Migrationsfälle"
     Dieser Schritt gilt nur für Einzel- und Multi-Domain-Migrationen
 
     Führen Sie den Vorgang bei einer Multi-Domain-Migration für jede Domäne durch
@@ -213,7 +213,7 @@ Wenn Sie die Installation selbstständig fortsetzen möchten, kontaktieren Sie b
 
 ![Verantwortlichkeit Kunde](https://img.shields.io/badge/Verantwortlichkeit-Kunde-success)
 
-!!! info Gilt nur für Migrationsfälle
+!!! info "Gilt nur für Migrationsfälle"
     Dieser Schritt gilt nur für Einzel- und Multi-Domain-Migrationen
 
 **Rollback-Szenario** - Falls ein Rollback erforderlich ist:
@@ -227,7 +227,7 @@ Wenn Sie die Installation selbstständig fortsetzen möchten, kontaktieren Sie b
 
 ![Verantwortlichkeit Kunde](https://img.shields.io/badge/Verantwortlichkeit-Kunde-success)
 
-!!! info Gilt nur für Migrationsfälle
+!!! info "Gilt nur für Migrationsfälle"
     Dieser Schritt gilt nur für Einzel- und Multi-Domain-Migrationen
 
 Fahren Sie die bestehende MGW-VM herunter.
@@ -453,7 +453,7 @@ Vervollständigen Sie Ihr Kontoprofil, indem Sie Ihren Vornamen und Nachnamen ei
 
 ![Verantwortlichkeit Kunde](https://img.shields.io/badge/Verantwortlichkeit-Kunde-success)
 
-!!! info Hinweis zu Multi-Domain-Migrationen
+!!! info "Hinweis zu Multi-Domain-Migrationen"
     Führen Sie den Vorgang bei einer Multi-Domain-Migration für jede Domäne durch, die Sie gerade aktivieren.
 
 Konfigurieren Sie auf diesem Bildschirm Ihre Grundeinstellungen:
@@ -511,7 +511,7 @@ Sie werden zum HIN-Gateway-Dashboard auf der Seite `Domains` angemeldet.
 
 #### Seite "Domains"
 
-!!! info Hinweis zu Multi-Domain-Migrationen
+!!! info "Hinweis zu Multi-Domain-Migrationen"
     Führen Sie den Vorgang bei einer Multi-Domain-Migration für jede aktive Domäne durch.
 
 Im Menü **Domains** können Sie für jede verfügbare Domäne eine spezifische Transportroute konfigurieren:
@@ -586,7 +586,7 @@ Die folgenden Einstellungen stehen im Menü `Settings` zur Verfügung:
 
 ![Verantwortlichkeit Kunde](https://img.shields.io/badge/Verantwortlichkeit-Kunde-success)
 
-!!! info Hinweis zu Multi-Domain
+!!! info "Hinweis zu Multi-Domain"
     Führen Sie den Vorgang bei Multi-Domain-Konfigurationen für jede aktive Domäne durch.
 
 Klicken Sie auf "Domains" und wählen Sie anschliessend "Whitelist headers" aus.
@@ -637,7 +637,7 @@ Siehe [Exchange-Integration](Exchange-integration.md) für detaillierte Anweisun
 
 #### Seite "Domains"
 
-!!! info Hinweis zu Multi-Domain-Migrationen
+!!! info "Hinweis zu Multi-Domain-Migrationen"
     Führen Sie den Vorgang bei einer Multi-Domain-Migration für jede aktive Domäne durch.
 
 Im Menü **Domains** können Sie für jede verfügbare Domäne eine spezifische Transportroute konfigurieren:
@@ -743,7 +743,7 @@ Bitte stellen Sie sicher, dass die Ihnen ursprünglich zur Verfügung gestellten
 
 ![Verantwortlichkeit Kunde](https://img.shields.io/badge/Verantwortlichkeit-Kunde-success)
 
-!!! info Gilt nur für Migrationsfälle
+!!! info "Gilt nur für Migrationsfälle"
     Dieser Schritt gilt nur für Einzel- und Multi-Domain-Migrationen
 
 !!! warning
@@ -763,7 +763,7 @@ Bitte stellen Sie sicher, dass die Ihnen ursprünglich zur Verfügung gestellten
 
 ## Anhang 1 - Sichern und Wiederherstellen der Appliance-Einstellungen
 
-!!! info Gilt nur für Migrationsfälle
+!!! info "Gilt nur für Migrationsfälle"
     Dieser Schritt gilt nur für Einzel- und Multi-Domain-Migrationen
 
 ![Verantwortlichkeit Kunde](https://img.shields.io/badge/Verantwortlichkeit-Kunde-success)

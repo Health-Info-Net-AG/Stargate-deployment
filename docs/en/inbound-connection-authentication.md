@@ -76,5 +76,5 @@ Each credential in the **SMTP authentication (port 587)** section has two action
 - **Delete:** removes the credential. Any system that still uses it can no longer send through HIN Gateway.
 
 
- !!! Tip
+!!! tip
        Create a separate credential for each sending system. You can then rotate or revoke access for one system without affecting the others.
