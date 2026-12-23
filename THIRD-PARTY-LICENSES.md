@@ -18,7 +18,7 @@ This document lists the licenses of third-party software components used in the 
 ## AWS CLI
 
 - **Component:** AWS Command Line Interface - S3 client for the SeaweedFS bucket initialization
-- **Image:** `amazon/aws-cli:2.43.7`
+- **Image:** `amazon/aws-cli:2.44.5`
 - **License:** Apache License 2.0
 - **Copyright:** Copyright Amazon.com, Inc. or its affiliates
 - **Source:** https://github.com/aws/aws-cli
@@ -62,7 +62,7 @@ This document lists the licenses of third-party software components used in the 
 ## Dozzle
 
 - **Component:** Dozzle - Real-time Docker log viewer
-- **Image:** `amir20/dozzle:v11.5.0`
+- **Image:** `amir20/dozzle:v11.6.5`
 - **License:** MIT License
 - **Copyright:** Copyright (c) 2025 Amir Raminfar
 - **Source:** https://github.com/amir20/dozzle
@@ -107,7 +107,7 @@ This document lists the licenses of third-party software components used in the 
 ## Keycloak
 
 - **Component:** Keycloak - OpenID Connect identity provider for the dashboard and Dozzle
-- **Image:** `quay.io/keycloak/keycloak:26.8.2`
+- **Image:** `quay.io/keycloak/keycloak:26.8.4`
 - **License:** Apache License 2.0
 - **Copyright:** Copyright Red Hat, Inc. and other contributors
 - **Source:** https://github.com/keycloak/keycloak
@@ -118,7 +118,7 @@ This document lists the licenses of third-party software components used in the 
 ## NATS
 
 - **Component:** NATS Server - Messaging between the dashboard and the services
-- **Image:** `nats:2.15.3-alpine`
+- **Image:** `nats:2.15.4-alpine`
 - **License:** Apache License 2.0
 - **Copyright:** Copyright The NATS Authors
 - **Source:** https://github.com/nats-io/nats-server
@@ -162,7 +162,7 @@ This document lists the licenses of third-party software components used in the 
 ## SeaweedFS
 
 - **Component:** SeaweedFS - S3-compatible distributed object storage
-- **Image:** `chrislusf/seaweedfs:4.57`
+- **Image:** `chrislusf/seaweedfs:4.58`
 - **License:** Apache License 2.0
 - **Copyright:** Copyright (c) 2019 Chris Lu
 - **Source:** https://github.com/seaweedfs/seaweedfs
@@ -184,7 +184,7 @@ This document lists the licenses of third-party software components used in the 
 ## Alpine Linux
 
 - **Component:** Alpine Linux - Minimal Linux distribution (used as base for version-collector)
-- **Image:** `alpine:3.25.0`
+- **Image:** `alpine:3.25.1`
 - **License:** GPL v2+ (system components); individual packages have their own licenses
 - **Copyright:** Copyright (c) 2012-2024 Alpine Linux Project
 - **Source:** https://alpinelinux.org/
