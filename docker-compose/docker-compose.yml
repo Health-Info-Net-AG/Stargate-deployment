@@ -168,7 +168,7 @@ services:
   # Vault initialization container
   vault-init:
     # renovate: datasource=docker depName=healthinfonetag/gateway-init
-    image: healthinfonetag/gateway-init:v0.0.4
+    image: healthinfonetag/gateway-init:v0.0.5
     container_name: stargate-vault-init
     user: root
     logging: *default-logging
@@ -223,7 +223,7 @@ services:
   # configured value fails), the script exits cleanly without touching anything.
   keycloak-init:
     # renovate: datasource=docker depName=healthinfonetag/gateway-init
-    image: healthinfonetag/gateway-init:v0.0.4
+    image: healthinfonetag/gateway-init:v0.0.5
     container_name: stargate-keycloak-init
     logging: *default-logging
     depends_on:
@@ -264,7 +264,7 @@ services:
   # substituting KEYCLOAK_APISIX_CLIENT_SECRET with envsubst.
   apisix-init:
     # renovate: datasource=docker depName=healthinfonetag/gateway-init
-    image: healthinfonetag/gateway-init:v0.0.4
+    image: healthinfonetag/gateway-init:v0.0.5
     container_name: stargate-apisix-init
     logging: *default-logging
     volumes:
@@ -409,7 +409,7 @@ services:
 
   policy:
     # renovate: datasource=docker depName=healthinfonetag/policy
-    image: healthinfonetag/policy:v0.0.17
+    image: healthinfonetag/policy:v0.0.18
     container_name: stargate-policy
     restart: unless-stopped
     logging: *default-logging
@@ -1059,7 +1059,7 @@ services:
 
   stalwart-provision:
     # renovate: datasource=docker depName=healthinfonetag/gateway-init
-    image: healthinfonetag/gateway-init:v0.0.4
+    image: healthinfonetag/gateway-init:v0.0.5
     container_name: stargate-stalwart-provision
     restart: "no"
     logging: *default-logging
@@ -1178,7 +1178,7 @@ services:
   # Automatically syncs policies when POLICY_SYNC_REPO_URL is configured
   policy-sync:
     # renovate: datasource=docker depName=healthinfonetag/policy-sync
-    image: healthinfonetag/policy-sync:v0.0.17
+    image: healthinfonetag/policy-sync:v0.0.18
     container_name: stargate-policy-sync
     restart: unless-stopped
     logging: *default-logging
