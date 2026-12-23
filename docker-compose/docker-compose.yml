@@ -85,7 +85,7 @@ services:
 
   seaweedfs:
     # renovate: datasource=docker depName=chrislusf/seaweedfs
-    image: chrislusf/seaweedfs:4.57
+    image: chrislusf/seaweedfs:4.58
     container_name: stargate-seaweedfs
     restart: unless-stopped
     logging: *default-logging
@@ -145,7 +145,7 @@ services:
   # SeaweedFS bucket initialization
   seaweedfs-init:
     # renovate: datasource=docker depName=amazon/aws-cli
-    image: amazon/aws-cli:2.43.7
+    image: amazon/aws-cli:2.44.5
     container_name: stargate-seaweedfs-init
     logging: *default-logging
     depends_on:
@@ -189,7 +189,7 @@ services:
 
   keycloak:
     # renovate: datasource=docker depName=quay.io/keycloak/keycloak
-    image: quay.io/keycloak/keycloak:26.8.2
+    image: quay.io/keycloak/keycloak:26.8.4
     container_name: stargate-keycloak
     restart: unless-stopped
     logging: *default-logging
@@ -240,7 +240,7 @@ services:
 
   keycloak-sync:
     # renovate: datasource=docker depName=quay.io/keycloak/keycloak
-    image: quay.io/keycloak/keycloak:26.8.2
+    image: quay.io/keycloak/keycloak:26.8.4
     container_name: stargate-keycloak-sync
     user: "0"
     logging: *default-logging
@@ -290,7 +290,7 @@ services:
 
   nats:
     # renovate: datasource=docker depName=nats
-    image: nats:2.15.3-alpine
+    image: nats:2.15.4-alpine
     container_name: stargate-nats
     restart: unless-stopped
     logging: *default-logging
@@ -961,7 +961,7 @@ services:
   # Collects app versions from /liveness endpoints for node-exporter
   version-collector:
     # renovate: datasource=docker depName=alpine
-    image: alpine:3.25.0
+    image: alpine:3.25.1
     container_name: stargate-version-collector
     restart: unless-stopped
     logging: *default-logging
@@ -1238,7 +1238,7 @@ services:
   # Access at: http://localhost:8090
   dozzle:
     # renovate: datasource=docker depName=amir20/dozzle
-    image: amir20/dozzle:v11.5.0
+    image: amir20/dozzle:v11.6.5
     container_name: stargate-dozzle
     restart: unless-stopped
     profiles: [dozzle]
