@@ -1,3 +1,21 @@
+## v1.3.1
+
+*Veröffentlicht am 24. Dezember 2026.*
+
+Dieses Wartungs- und Sicherheitsrelease behebt eine Schwachstelle und aktualisiert mehrere zugrunde liegende Komponenten, um die Sicherheit, Stabilität und Zuverlässigkeit von HIN Gateway zu verbessern.
+
+### Verbesserungen
+
+- **Sicherheit:** Keycloak wurde aktualisiert, um CVE-2026-127227 zu beheben.
+- **Komponenten-Updates:** Mehrere zugrunde liegende Dienste und Abhängigkeiten wurden aktualisiert, darunter Keycloak, SeaweedFS, NATS und weitere Infrastrukturkomponenten.
+
+### Wichtige Informationen
+
+Wir empfehlen, alle HIN-Gateway-Installationen auf v1.3.1 zu aktualisieren, damit die neuesten Sicherheitspatches angewendet werden.
+
+Das Update kann direkt über das HIN Gateway Dashboard durchgeführt werden.
+
+
 ## v1.3.0
 
 *Veröffentlicht am 16. Dezember 2026.*
