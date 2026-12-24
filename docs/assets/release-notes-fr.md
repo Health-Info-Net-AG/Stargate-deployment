@@ -1,3 +1,21 @@
+## v1.3.1
+
+*Publiée le 24 décembre 2026.*
+
+Cette version de maintenance et de sécurité corrige une vulnérabilité et met à jour plusieurs composants sous-jacents afin d'améliorer la sécurité, la stabilité et la fiabilité de HIN Gateway.
+
+### Améliorations
+
+- **Sécurité:** mise à jour de Keycloak pour corriger la vulnérabilité CVE-2026-127227.
+- **Mises à jour des composants:** mise à jour de plusieurs services et dépendances sous-jacents, notamment Keycloak, SeaweedFS, NATS et d'autres composants d'infrastructure.
+
+### Informations importantes
+
+Nous recommandons de mettre à jour toutes les installations HIN Gateway vers la v1.3.1 afin que les derniers correctifs de sécurité soient appliqués.
+
+La mise à jour peut être effectuée directement depuis le tableau de bord HIN Gateway.
+
+
 ## v1.3.0
 
 *Publiée le 16 décembre 2026.*
